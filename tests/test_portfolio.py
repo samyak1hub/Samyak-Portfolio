@@ -1,0 +1,48 @@
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+import app as portfolio
+
+class PortfolioTests(unittest.TestCase):
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.old_db = portfolio.DB
+        portfolio.DB = str(Path(self.tempdir.name) / "messages.db")
+        self.client = TestClient(portfolio.app)
+
+    def tearDown(self):
+        self.client.close()
+        portfolio.DB = self.old_db
+        self.tempdir.cleanup()
+
+    def test_homepage_and_assets(self):
+        self.assertEqual(self.client.get("/").status_code, 200)
+        for asset in ("portrait.webp", "urbantwin.webp", "stockpredict.webp", "haqbol.webp", "resume.pdf"):
+            self.assertEqual(self.client.get("/" + asset).status_code, 200, asset)
+
+    def test_health(self):
+        self.assertEqual(self.client.get("/api/health").json()["status"], "ok")
+
+    def test_contact_validation(self):
+        self.assertEqual(self.client.post("/api/contact", json={"name":"Test","email":"bad","message":"Valid long message"}).status_code, 422)
+
+    def test_contact_saves(self):
+        response = self.client.post("/api/contact", json={"name":"Test User","email":"test@example.com","message":"Interested in discussing a software project."})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["saved"])
+
+    def test_admin_requires_secret(self):
+        with patch.dict(os.environ, {"ADMIN_PASSWORD":""}):
+            self.assertEqual(self.client.get("/api/admin/messages", auth=("admin","wrong")).status_code,401)
+
+    def test_assistant(self):
+        response = self.client.post("/api/ask", json={"question":"How does UrbanTwin forecast traffic?"})
+        self.assertEqual(response.status_code,200)
+        self.assertIn("simulation", response.json()["answer"])
+
+if __name__ == "__main__":
+    unittest.main()
