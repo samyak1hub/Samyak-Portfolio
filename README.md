@@ -1,5 +1,53 @@
-# Samyak portfolio
-Run `pip install -r requirements.txt` then `uvicorn app:app --host 0.0.0.0 --port 8000`. Open http://localhost:8000. Contact messages are stored in SQLite (not emailed); set PORTFOLIO_DB to a persistent volume. Review resume phone number before publishing. Add rate limiting, spam protection and private admin authentication before public contact-form deployment. GitHub data is fetched on demand and cached. FAQ is deterministic, not LLM-based. Engineering notes are draft copy for owner review. No analytics tracking or admin interface included. 
+# Samyak Dhawale — Engineering Portfolio
 
-## Deployment candidate
-Build with `docker build -t portfolio .` and run with `docker run --rm -p 8000:8000 -v portfolio-data:/data -e ADMIN_PASSWORD=YOUR_LONG_RANDOM_PASSWORD portfolio`. Use a persistent disk mounted at /data on your hosting provider. Set ADMIN_PASSWORD as a secret, never commit it. Read enquiries at /api/admin/messages using username admin over HTTPS only. Contact rate limiting is per process and client address; configure trusted proxy handling and stronger abuse protection before high-traffic deployment. No email delivery or generative AI integration is configured. Review the resume and draft notes before publication. Copy GITHUB-PROFILE-README.md into the README of a public repository named samyak1hub to update the profile.
+A personal engineering website featuring three real-world project case studies: **UrbanTwin AI**, **StockPredictAI**, and **HaqBol**. Built with FastAPI, lightweight HTML/CSS/JavaScript, and SQLite for contact enquiries.
+
+## Quick start
+
+```bash
+python -m pip install -r requirements.txt
+uvicorn app:app --reload
+```
+
+Visit [http://localhost:8000](http://localhost:8000). The API health endpoint is `/api/health`.
+
+## Test
+
+```bash
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m unittest discover -s tests -v
+```
+
+## Production deployment
+
+This repository includes a Dockerfile. Create a Render **Web Service** connected to this repository, choose Docker as the runtime, then deploy. The application listens on the `PORT` environment variable when provided by the hosting service.
+
+For a production enquiry form, configure:
+
+- `ADMIN_PASSWORD`: a long, randomly generated secret in your hosting environment. Never commit it.
+- `PORTFOLIO_DB`: location of a persistent SQLite database, such as `/data/messages.db`. The current Docker image defaults to `/data/messages.db`.
+- A **persistent disk** mounted at `/data` with a hosting plan that supports disks. Without this, stored enquiries can be lost across redeployments or restarts.
+
+On hosting tiers that do not support persistent disks, **disable the contact form or use the visible email link** instead of relying on temporary SQLite storage. The app does **not** email messages.
+
+The private `/api/admin/messages` endpoint requires HTTP Basic username `admin` and the configured `ADMIN_PASSWORD`; use it over HTTPS only. The app has in-process rate limiting and basic request validation, but it is not a substitute for production-grade spam controls, a trusted reverse-proxy configuration, monitoring, and security review.
+
+Before making the site public, inspect `public/resume.pdf` for personal information (including phone number) and review the engineering notes for accuracy.
+
+## Architecture
+
+- `public/index.html` — accessible single-page portfolio, project gallery and case studies.
+- `public/*.webp` — actual project screenshots and the portfolio portrait.
+- `app.py` — FastAPI app serving the site and contact, FAQ, health, GitHub and protected admin APIs.
+- `tests/` — endpoint and asset regression tests.
+- `.github/workflows/` — automated checks on pull requests and main branch pushes.
+
+The project FAQ assistant is deterministic, **not generative AI**. Traffic model results are simulation-based, not real-world validated. Project screenshots reflect captured application states.
+
+## Links
+
+- [GitHub profile](https://github.com/samyak1hub)
+- [LinkedIn](https://www.linkedin.com/in/samyak-dhawale-187523297/)
+- [UrbanTwin AI](https://github.com/samyak1hub/UrbanTwinAI)
+- [StockPredictAI](https://github.com/samyak1hub/StockPredictAI)
+- [HaqBol](https://github.com/samyak1hub/HaqBol)
