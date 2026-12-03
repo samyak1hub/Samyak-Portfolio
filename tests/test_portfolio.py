@@ -25,7 +25,7 @@ class PortfolioTests(unittest.TestCase):
             self.assertEqual(self.client.get("/" + asset).status_code, 200, asset)
 
     def test_feature_pages(self):
-        for page in ("urbantwin.html", "stockpredict.html", "haqbol.html", "recruiter.html", "playground.html", "engineering.css"):
+        for page in ("urbantwin.html", "stockpredict.html", "haqbol.html", "recruiter.html", "playground.html", "engineering.css", "blog.html", "activity.html", "terminal.html", "favicon.svg", "robots.txt", "sitemap.xml"):
             self.assertEqual(self.client.get("/" + page).status_code, 200, page)
 
     def test_health(self):

@@ -60,9 +60,9 @@ cache={}
 def github():
  if cache and time.time()-cache['time']<600:return cache['data']
  try:
-  req=urllib.request.Request('https://api.github.com/users/samyak1hub/repos?per_page=100',headers={'User-Agent':'SamyakPortfolio'})
+  req=urllib.request.Request('https://api.github.com/users/samyak1hub/repos?per_page=100&sort=updated&direction=desc',headers={'User-Agent':'SamyakPortfolio'})
   with urllib.request.urlopen(req,timeout=8) as r: repos=json.load(r)
-  data=[{k:r[k] for k in ('name','html_url','stargazers_count','forks_count','language')} for r in repos if not r['fork']]
+  data=[{k:r[k] for k in ('name','html_url','stargazers_count','forks_count','language','updated_at')} for r in repos if not r['fork']]
   cache.update(time=time.time(),data=data);return data
  except Exception: raise HTTPException(503,'GitHub temporarily unavailable')
 @app.get('/api/health')
