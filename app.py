@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from collections import defaultdict, deque
 from threading import Lock
+from starlette.concurrency import run_in_threadpool
 import secrets, re
 from portfolio_assistant import answer_question
 from fastapi.staticfiles import StaticFiles
@@ -16,6 +17,16 @@ security=HTTPBasic()
 @app.middleware('http')
 async def protect(request, call_next):
  from starlette.responses import JSONResponse
+ if request.url.path.startswith('/api/admin/') or request.url.path in ('/admin','/admin.html'):
+  key=(request.client.host,'admin')
+  now=time.monotonic()
+  with lock:
+   for k in list(limits):
+    if not limits[k] or now-limits[k][-1]>60: del limits[k]
+   q=limits[key]
+   while q and now-q[0]>60: q.popleft()
+   if len(q)>=60: return JSONResponse({'detail':'Try again later'},status_code=429,headers={'Cache-Control':'no-store'})
+   q.append(now)
  if request.method=='POST' and request.url.path.startswith('/api/'):
   if not request.headers.get('content-length','').isdigit() or int(request.headers['content-length'])>16000:
    return JSONResponse({'detail':'Invalid request size'},status_code=413)
@@ -38,14 +49,18 @@ async def protect(request, call_next):
  response.headers['X-Content-Type-Options']='nosniff'
  response.headers['X-Frame-Options']='DENY'
  response.headers['Referrer-Policy']='strict-origin-when-cross-origin'
+ response.headers['Permissions-Policy']='camera=(), microphone=(), geolocation=()'
+ response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
  if request.method=='GET' and response.status_code==200 and request.url.path in TRACKED_PAGES and request.headers.get('dnt')!='1' and request.headers.get('sec-gpc')!='1':
+  await run_in_threadpool(record_view,request.url.path)
+ return response
+def record_view(path):
   try:
    with sqlite3.connect(DB,timeout=1) as c:
     c.execute('create table if not exists page_views (day text, path text, views integer, primary key(day,path))')
-    c.execute("insert into page_views values(date('now'),?,1) on conflict(day,path) do update set views=views+1",(request.url.path,))
+    c.execute("insert into page_views values(date('now'),?,1) on conflict(day,path) do update set views=views+1",(path,))
     c.execute("delete from page_views where day < date('now','-90 days')")
   except sqlite3.Error: pass
- return response
 TRACKED_PAGES={'/','/index.html','/urbantwin.html','/stockpredict.html','/haqbol.html','/recruiter.html','/playground.html','/blog.html','/activity.html','/terminal.html','/assistant.html'}
 DB=os.getenv('PORTFOLIO_DB',str(ROOT/'messages.db'))
 class Message(BaseModel):
@@ -54,6 +69,7 @@ class Message(BaseModel):
  message:str=Field(min_length=10,max_length=3000)
 @app.post('/api/contact')
 def contact(m:Message):
+ if os.getenv('ENABLE_CONTACT_STORAGE','0')!='1': raise HTTPException(503,'Use the email link; durable contact storage is not configured')
  if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',m.email) or not m.name.strip() or len(m.message.strip())<10: raise HTTPException(422,'Invalid email')
  with sqlite3.connect(DB) as c:
   c.execute('create table if not exists messages (name text,email text,message text,created text default current_timestamp)')
@@ -75,7 +91,7 @@ def github():
   cache.update(time=time.time(),data=data);return data
  except Exception: raise HTTPException(503,'GitHub temporarily unavailable')
 @app.get('/api/health')
-def health(): return {'status':'ok'}
+def health(): return {'status':'ok','version':'3.0.0'}
 def require_admin(credentials:HTTPBasicCredentials=Depends(security)):
  password=os.getenv('ADMIN_PASSWORD','')
  if not password or not secrets.compare_digest(credentials.username.encode(),b'admin') or not secrets.compare_digest(credentials.password.encode(),password.encode()):

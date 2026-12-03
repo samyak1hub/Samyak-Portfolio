@@ -55,3 +55,7 @@ The project FAQ assistant is deterministic, **not generative AI**. Traffic model
 
 ## Private administration
 Set a strong unique ADMIN_PASSWORD environment variable in Render. Visit /admin over HTTPS and authenticate with username admin. Without the secret, access is disabled. The dashboard shows aggregate UTC page counts for the last 30 days, recent enquiries and on-demand health checks. Counts include bots and refreshes, honor DNT/GPC, and store no IP addresses or cookies in the analytics table. Free Render storage is ephemeral; this is not durable analytics or enquiry storage. Public contact form remains disabled. Do not commit secrets.
+
+
+## V3.0 release candidate
+Health endpoint reports version 3.0.0. Contact API is disabled unless ENABLE_CONTACT_STORAGE=1 is explicitly configured after durable storage is provisioned. Admin access requires a strong ADMIN_PASSWORD. CI validates local HTML links, assets and API regressions. Browser interaction, accessibility and performance checks remain manual release gates. Free hosting can cold-start and does not guarantee persistent storage.
