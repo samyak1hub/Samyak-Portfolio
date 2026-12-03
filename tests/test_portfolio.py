@@ -46,7 +46,7 @@ class PortfolioTests(unittest.TestCase):
     def test_assistant(self):
         response = self.client.post("/api/ask", json={"question":"How does UrbanTwin forecast traffic?"})
         self.assertEqual(response.status_code,200)
-        self.assertIn("simulation", response.json()["answer"].lower().replace("simulated", "simulation").replace("sumo traffic replay", "simulation"))
+        self.assertIn("simulation", response.json()["answer"] .lower())
         self.assertEqual(response.json()["sources"][0]["url"], "/urbantwin.html")
 
     def test_assistant_comparison_and_unknown(self):
