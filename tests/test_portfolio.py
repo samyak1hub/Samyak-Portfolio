@@ -43,6 +43,19 @@ class PortfolioTests(unittest.TestCase):
         with patch.dict(os.environ, {"ADMIN_PASSWORD":""}):
             self.assertEqual(self.client.get("/api/admin/messages", auth=("admin","wrong")).status_code,401)
 
+    def test_admin_analytics(self):
+        with patch.dict(os.environ, {"ADMIN_PASSWORD":"test-secret"}):
+            for path in ("/admin", "/admin.html", "/api/admin/analytics"):
+                self.assertEqual(self.client.get(path).status_code, 401)
+            auth = ("admin", "test-secret")
+            self.assertEqual(self.client.get("/admin", auth=auth).status_code, 200)
+            self.client.get("/urbantwin.html")
+            self.client.get("/urbantwin.html", headers={"DNT":"1"})
+            result = self.client.get("/api/admin/analytics", auth=auth)
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.json()["total"], 1)
+            self.assertEqual(result.headers["cache-control"], "no-store")
+
     def test_assistant(self):
         response = self.client.post("/api/ask", json={"question":"How does UrbanTwin forecast traffic?"})
         self.assertEqual(response.status_code,200)
