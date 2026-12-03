@@ -9,6 +9,9 @@ import app as portfolio
 
 class PortfolioTests(unittest.TestCase):
     def setUp(self):
+        self.contact_env = patch.dict(os.environ, {'ENABLE_CONTACT_STORAGE':'1'})
+        self.contact_env.start()
+        self.addCleanup(self.contact_env.stop)
         self.tempdir = tempfile.TemporaryDirectory()
         self.old_db = portfolio.DB
         portfolio.DB = str(Path(self.tempdir.name) / "messages.db")
@@ -30,6 +33,10 @@ class PortfolioTests(unittest.TestCase):
 
     def test_health(self):
         self.assertEqual(self.client.get("/api/health").json()["status"], "ok")
+
+    def test_contact_disabled_by_default(self):
+        with patch.dict(os.environ, {'ENABLE_CONTACT_STORAGE':'0'}):
+            self.assertEqual(self.client.post('/api/contact', json={'name':'Test','email':'test@example.com','message':'A valid test message'}).status_code,503)
 
     def test_contact_validation(self):
         self.assertEqual(self.client.post("/api/contact", json={"name":"Test","email":"bad","message":"Valid long message"}).status_code, 422)
