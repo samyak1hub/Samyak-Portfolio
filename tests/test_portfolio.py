@@ -24,6 +24,10 @@ class PortfolioTests(unittest.TestCase):
         for asset in ("portrait.webp", "urbantwin.webp", "stockpredict.webp", "haqbol.webp", "resume.pdf"):
             self.assertEqual(self.client.get("/" + asset).status_code, 200, asset)
 
+    def test_feature_pages(self):
+        for page in ("urbantwin.html", "stockpredict.html", "haqbol.html", "recruiter.html", "playground.html", "engineering.css"):
+            self.assertEqual(self.client.get("/" + page).status_code, 200, page)
+
     def test_health(self):
         self.assertEqual(self.client.get("/api/health").json()["status"], "ok")
 
