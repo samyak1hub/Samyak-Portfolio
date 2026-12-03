@@ -89,7 +89,9 @@ def github():
   with urllib.request.urlopen(req,timeout=8) as r: repos=json.load(r)
   data=[{k:r[k] for k in ('name','html_url','stargazers_count','forks_count','language','updated_at')} for r in repos if not r['fork']]
   cache.update(time=time.time(),data=data);return data
- except Exception: raise HTTPException(503,'GitHub temporarily unavailable')
+ except Exception:
+  if cache.get('data'): return [dict(r,stale=True) for r in cache['data']]
+  return json.loads((ROOT/'public'/'github-snapshot.json').read_text())
 @app.get('/api/health')
 def health(): return {'status':'ok','version':'3.0.0'}
 def require_admin(credentials:HTTPBasicCredentials=Depends(security)):
