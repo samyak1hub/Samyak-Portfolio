@@ -25,7 +25,7 @@ class PortfolioTests(unittest.TestCase):
             self.assertEqual(self.client.get("/" + asset).status_code, 200, asset)
 
     def test_feature_pages(self):
-        for page in ("urbantwin.html", "stockpredict.html", "haqbol.html", "recruiter.html", "playground.html", "engineering.css", "blog.html", "activity.html", "terminal.html", "favicon.svg", "robots.txt", "sitemap.xml"):
+        for page in ("urbantwin.html", "stockpredict.html", "haqbol.html", "recruiter.html", "playground.html", "engineering.css", "blog.html", "activity.html", "terminal.html", "favicon.svg", "robots.txt", "sitemap.xml", "assistant.html"):
             self.assertEqual(self.client.get("/" + page).status_code, 200, page)
 
     def test_health(self):
@@ -46,7 +46,14 @@ class PortfolioTests(unittest.TestCase):
     def test_assistant(self):
         response = self.client.post("/api/ask", json={"question":"How does UrbanTwin forecast traffic?"})
         self.assertEqual(response.status_code,200)
-        self.assertIn("simulation", response.json()["answer"])
+        self.assertIn("simulation", response.json()["answer"] .lower())
+        self.assertEqual(response.json()["sources"][0]["url"], "/urbantwin.html")
+
+    def test_assistant_comparison_and_unknown(self):
+        result = self.client.post("/api/ask", json={"question":"Compare UrbanTwin and HaqBol"}).json()
+        self.assertEqual(len(result["sources"]), 2)
+        result = self.client.post("/api/ask", json={"question":"What is the weather tomorrow?"}).json()
+        self.assertEqual(result["sources"], [])
 
 if __name__ == "__main__":
     unittest.main()

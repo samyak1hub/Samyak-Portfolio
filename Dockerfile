@@ -2,7 +2,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd -m portfolio && mkdir /data && chown portfolio /data
-COPY app.py .
+COPY app.py portfolio_assistant.py ./
 COPY public public
 USER portfolio
 ENV PORTFOLIO_DB=/data/messages.db

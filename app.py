@@ -3,6 +3,7 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from collections import defaultdict, deque
 from threading import Lock
 import secrets, re
+from portfolio_assistant import answer_question
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pathlib import Path
@@ -51,10 +52,7 @@ class Question(BaseModel):
  question:str=Field(min_length=1,max_length=500)
 @app.post('/api/ask')
 def ask(q:Question):
- s=q.question.lower()
- for keys,answer in [(['urban','traffic','sumo','city'],'UrbanTwin AI uses React, FastAPI, MapLibre, SUMO and LightGBM. It forecasts congestion five minutes ahead using simulation data; real-world validation is pending.'),(['stock','finance','lstm'],'StockPredictAI is a Streamlit research dashboard with 15 modules, six trained LSTM models and 12 supported stocks.'),(['haq','wage','voice'],'HaqBol is a voice-first wage tracking prototype with Hindi support, balance enquiries and downloadable reports.'),(['education','degree','college'],'B.Tech Information Technology at KITS Ramtek, expected 2027.'),(['experience','intern'],'Web development intern at Bootcoding, January to March 2025.'),(['skill','python','language'],'Python, Java, JavaScript, SQL, React, NumPy, Pandas and machine learning.')]:
-  if any(k in s for k in keys): return {'answer':answer}
- return {'answer':'I can answer questions about projects, skills, education and internship experience. For other questions, contact Samyak directly.'}
+ return answer_question(q.question)
 cache={}
 @app.get('/api/github')
 def github():
