@@ -32,10 +32,21 @@ async def protect(request, call_next):
    if len(q)>= (3 if request.url.path=='/api/contact' else 20): return JSONResponse({'detail':'Try again later'},status_code=429)
    q.append(now)
  response=await call_next(request)
+ if request.url.path.startswith('/api/admin/') or request.url.path in ('/admin','/admin.html'):
+  response.headers['Cache-Control']='no-store'
+  response.headers['X-Robots-Tag']='noindex'
  response.headers['X-Content-Type-Options']='nosniff'
  response.headers['X-Frame-Options']='DENY'
  response.headers['Referrer-Policy']='strict-origin-when-cross-origin'
+ if request.method=='GET' and response.status_code==200 and request.url.path in TRACKED_PAGES and request.headers.get('dnt')!='1' and request.headers.get('sec-gpc')!='1':
+  try:
+   with sqlite3.connect(DB,timeout=1) as c:
+    c.execute('create table if not exists page_views (day text, path text, views integer, primary key(day,path))')
+    c.execute("insert into page_views values(date('now'),?,1) on conflict(day,path) do update set views=views+1",(request.url.path,))
+    c.execute("delete from page_views where day < date('now','-90 days')")
+  except sqlite3.Error: pass
  return response
+TRACKED_PAGES={'/','/index.html','/urbantwin.html','/stockpredict.html','/haqbol.html','/recruiter.html','/playground.html','/blog.html','/activity.html','/terminal.html','/assistant.html'}
 DB=os.getenv('PORTFOLIO_DB',str(ROOT/'messages.db'))
 class Message(BaseModel):
  name:str=Field(min_length=1,max_length=100)
@@ -65,13 +76,27 @@ def github():
  except Exception: raise HTTPException(503,'GitHub temporarily unavailable')
 @app.get('/api/health')
 def health(): return {'status':'ok'}
-@app.get('/api/admin/messages')
-def messages(credentials:HTTPBasicCredentials=Depends(security)):
+def require_admin(credentials:HTTPBasicCredentials=Depends(security)):
  password=os.getenv('ADMIN_PASSWORD','')
  if not password or not secrets.compare_digest(credentials.username.encode(),b'admin') or not secrets.compare_digest(credentials.password.encode(),password.encode()):
   raise HTTPException(401,'Unauthorized',headers={'WWW-Authenticate':'Basic'})
+@app.get('/api/admin/messages')
+def messages(_=Depends(require_admin)):
  with sqlite3.connect(DB) as c:
   c.row_factory=sqlite3.Row
   c.execute('create table if not exists messages (name text,email text,message text,created text default current_timestamp)')
   return [dict(row) for row in c.execute('select * from messages order by rowid desc limit 100')]
+@app.get('/api/admin/analytics')
+def analytics(_=Depends(require_admin)):
+ with sqlite3.connect(DB) as c:
+  c.row_factory=sqlite3.Row
+  c.execute('create table if not exists page_views (day text, path text, views integer, primary key(day,path))')
+  pages=[dict(row) for row in c.execute("select path,sum(views) as views from page_views where day >= date('now','-29 days') group by path order by views desc")]
+  daily=[dict(row) for row in c.execute("select day,sum(views) as views from page_views where day >= date('now','-29 days') group by day order by day")]
+ return {'pages':pages,'daily':daily,'total':sum(p['views'] for p in pages),'storage':'ephemeral on free hosting'}
+@app.get('/admin.html')
+@app.get('/admin')
+def admin(_=Depends(require_admin)):
+ from fastapi.responses import FileResponse
+ return FileResponse(ROOT/'public'/'admin.html',headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex'})
 app.mount('/', StaticFiles(directory=ROOT/'public',html=True),name='site')
