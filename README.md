@@ -51,3 +51,7 @@ The project FAQ assistant is deterministic, **not generative AI**. Traffic model
 - [UrbanTwin AI](https://github.com/samyak1hub/UrbanTwinAI)
 - [StockPredictAI](https://github.com/samyak1hub/StockPredictAI)
 - [HaqBol](https://github.com/samyak1hub/HaqBol)
+
+
+## Private administration
+Set a strong unique ADMIN_PASSWORD environment variable in Render. Visit /admin over HTTPS and authenticate with username admin. Without the secret, access is disabled. The dashboard shows aggregate UTC page counts for the last 30 days, recent enquiries and on-demand health checks. Counts include bots and refreshes, honor DNT/GPC, and store no IP addresses or cookies in the analytics table. Free Render storage is ephemeral; this is not durable analytics or enquiry storage. Public contact form remains disabled. Do not commit secrets.
