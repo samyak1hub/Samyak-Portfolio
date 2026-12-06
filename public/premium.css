@@ -11,3 +11,20 @@ main{max-width:1320px}.site-nav{max-width:1320px}.intro{background:#203d32;color
 .wordmark .monogram{display:inline-grid;place-items:center;width:32px;height:32px;background:var(--ink);color:var(--bg);font:600 13px monospace;letter-spacing:-1px;vertical-align:middle;margin-right:8px}.intro{grid-template-columns:minmax(0,740px) 180px;justify-content:center;gap:40px}.projects .project:first-child{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);align-items:center;gap:0}.projects .project:first-child>a{padding:12px;align-self:center}.projects .project:first-child>div{padding:24px}.projects .project:not(:first-child)>a:first-child{display:block;aspect-ratio:16/9;background:var(--line);overflow:hidden}.projects .project:not(:first-child)>a:first-child img{width:100%;height:100%;object-fit:contain;margin:0}.project-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:16px 0}.project-actions .case-link{background:var(--ink);color:var(--bg);padding:8px 12px;text-decoration:none;font-weight:600;border-radius:3px}.projects .project[hidden]{display:none!important}@media(max-width:850px){.projects .project:first-child{grid-template-columns:1fr}.intro{grid-template-columns:minmax(0,1fr) 150px;gap:20px}.intro .portrait{width:150px;height:150px}}@media(max-width:600px){.intro{grid-template-columns:1fr}.intro .portrait{width:100px;height:100px}.projects .project:first-child>div{padding:16px}}
 
 .career-timeline{border-left:1px solid var(--line);margin:24px 0 0 8px;padding-left:28px;max-width:850px}.career-timeline article{position:relative;padding:0 0 24px}.career-timeline article:before{content:'';position:absolute;left:-34px;top:8px;width:10px;height:10px;background:var(--accent);border:1px solid var(--bg);border-radius:50%}.career-timeline h3{margin:0 0 8px}.career-timeline p{margin:0}.credential-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}.credential-gallery .tile{border:1px solid var(--line);padding:20px}.credential-gallery h3{font-size:19px;margin:10px 0 0}.credential-gallery .eyebrow{line-height:1.6}
+
+/* Progressive portfolio enhancements: native CSS, no framework dependency. */
+.intro{position:relative;isolation:isolate;overflow:hidden}
+.intro:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.14;background-image:linear-gradient(90deg,transparent 95%,#d5e4d0 95%),linear-gradient(transparent 95%,#d5e4d0 95%);background-size:32px 32px;mask-image:linear-gradient(90deg,transparent 35%,black)}
+.intro h1{animation:portfolio-enter .55s ease-out both}
+.intro .role-line{animation:portfolio-enter .55s .08s ease-out both}
+@keyframes portfolio-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.projects .project{transition:border-color .2s ease,background-color .2s ease}
+.projects .project>a{overflow:hidden}
+.projects .project img{transition:transform .35s ease}
+.credential-gallery .tile{position:relative;transition:border-color .2s ease,transform .2s ease}
+.credential-gallery .tile:before{content:"";display:block;width:28px;height:3px;background:var(--accent);margin-bottom:12px}
+.project-actions a,.intro .links a{transition:opacity .2s ease}
+@media(hover:hover) and (pointer:fine){.projects .project>a:hover img{transform:scale(1.025)}.credential-gallery .tile:hover{border-color:var(--accent);transform:translateY(-3px)}.project-actions a:hover,.intro .links a:hover{opacity:.8}}
+.timeline article,.career-timeline article{transition:color .2s ease}
+.timeline article:hover h3,.career-timeline article:hover h3{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.intro h1,.intro .role-line{animation:none}.projects .project img,.credential-gallery .tile,.project-actions a,.intro .links a{transition:none;transform:none!important}}
