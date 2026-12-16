@@ -1,0 +1,166 @@
+/*
+ * Portfolio-only, deterministic retrieval. This is intentionally a small,
+ * inspectable set of public facts, not a generative AI assistant.
+ */
+(() => {
+  'use strict';
+
+  const documents = [
+    {
+      id: 'urban',
+      title: 'UrbanTwin AI',
+      url: '/urbantwin.html',
+      names: ['urbantwin ai', 'urbantwinai', 'urbantwin'],
+      terms: 'urban traffic city nagpur sumo lightgbm congestion maplibre geospatial simulation',
+      answer: 'UrbanTwin AI combines OpenStreetMap building footprints, SUMO traffic replay and lagged traffic features with LightGBM to predict congestion five minutes ahead. FastAPI and React serve the interactive city interface. The portfolio documents 2,789 building footprints and 56 model features. The model uses simulation data; real-world traffic validation is pending.'
+    },
+    {
+      id: 'stock',
+      title: 'StockPredictAI',
+      url: '/stockpredict.html',
+      names: ['stockpredict ai', 'stockpredictai', 'stockpredict'],
+      terms: 'stock finance market lstm sentiment forecast streamlit stocks forecasting',
+      answer: 'StockPredictAI is a Streamlit financial research dashboard with historical charts, experimental LSTM forecasts, sentiment and portfolio tracking. The portfolio documents 15 modules, six trained LSTM models and 12 supported stocks. These forecasts do not guarantee returns.'
+    },
+    {
+      id: 'haqbol',
+      title: 'HaqBol',
+      url: '/haqbol.html',
+      names: ['haqbol', 'haq bol'],
+      terms: 'wage wages worker workers voice hindi marathi accessibility sqlite',
+      answer: 'HaqBol is a voice-first wage tracking prototype for daily-wage workers, with Hindi, Marathi and English language options, balance enquiries and PDF reports. Browser speech recognition or text fallback, user confirmation, FastAPI and SQLite support the workflow. The user must verify extracted amounts. Authentication is needed before handling real personal records publicly.'
+    },
+    {
+      id: 'weather',
+      title: 'Random Weather Forecast',
+      url: '/#project-archive',
+      names: ['random weather', 'random weather forecast', 'weather forecast random weather', 'weatherforecastrandomweather'],
+      terms: 'random weather weatherforecast weatherforecasts',
+      answer: 'Random Weather Forecast is a beginner web development project built with HTML, CSS and JavaScript. It displays randomized, dynamically updated weather conditions without an external weather API. It is not a source of actual weather forecasts.'
+    },
+    {
+      id: 'bmi',
+      title: 'BMI Calculator',
+      url: '/#project-archive',
+      names: ['bmi calculator', 'bmi-calculator'],
+      terms: 'bmi mass index calculator metric imperial',
+      answer: 'The BMI Calculator repository describes a responsive calculator that accepts metric and imperial units, computes body mass index and displays a BMI category. This is a project demonstration, not personalized medical advice.'
+    },
+    {
+      id: 'counter',
+      title: 'Counter App',
+      url: '/#project-archive',
+      names: ['counter app', 'counter-app'],
+      terms: 'counter increment decrement reset',
+      answer: 'Counter App is an HTML, CSS and JavaScript browser utility with increment, decrement and reset controls, number-change animations and a responsive interface.'
+    },
+    {
+      id: 'codeguard',
+      title: 'CodeGuardAI',
+      url: '/#project-archive',
+      names: ['codeguardai', 'codeguard ai', 'codeguard'],
+      terms: 'codeguard codeguardai developer intelligence security',
+      answer: 'CodeGuardAI is a collaborative developer intelligence project using React, TypeScript and FastAPI. The repository is owned by Bhumika Rupwani; Samyak is a contributor.'
+    },
+    {
+      id: 'samportfolio',
+      title: 'Samyak Portfolio',
+      url: '/#project-archive',
+      names: ['samyak portfolio', 'samyak-portfolio'],
+      terms: 'website portfolio redesign',
+      answer: 'Samyak Portfolio is an engineering website built with HTML, CSS, JavaScript, FastAPI and SQLite. It includes project case studies, recruiter resources, technical writing and a deterministic FAQ assistant.'
+    },
+    {
+      id: 'skills',
+      title: 'Technical skills',
+      url: '/recruiter.html',
+      names: ['technical skills'],
+      terms: 'skills skill python java javascript sql react fastapi numpy pandas programming languages technology technologies',
+      answer: 'The recruiter overview lists Python, Java, JavaScript, SQL, React, FastAPI, NumPy, Pandas and machine learning.'
+    },
+    {
+      id: 'education',
+      title: 'Education',
+      url: '/recruiter.html',
+      names: ['education'],
+      terms: 'education degree college university btech student graduation kits',
+      answer: 'The recruiter overview lists B.Tech Information Technology at KITS, Ramtek, 2023–2027.'
+    },
+    {
+      id: 'experience',
+      title: 'Internship',
+      url: '/recruiter.html',
+      names: ['internship', 'bootcoding'],
+      terms: 'experience internship intern bootcoding employment work',
+      answer: 'The recruiter overview lists a web development internship at Bootcoding, January–March 2025.'
+    },
+    {
+      id: 'resume',
+      title: 'Résumé',
+      url: '/resume.pdf',
+      names: ['resume', 'résumé', 'cv'],
+      terms: 'resume résumé cv download',
+      answer: 'The public résumé is available from the source link.'
+    },
+    {
+      id: 'contact',
+      title: 'Contact',
+      url: '/#contact',
+      names: ['contact'],
+      terms: 'contact email hire hiring interview reach',
+      answer: 'Use the portfolio contact section to contact Samyak directly.'
+    },
+    {
+      id: 'overview',
+      title: 'Project overview',
+      url: '/#projects',
+      names: ['project overview', 'portfolio projects'],
+      terms: 'projects project portfolio compare comparison',
+      answer: 'The featured projects address different problems: UrbanTwin AI focuses on simulated urban traffic, StockPredictAI on financial research, and HaqBol on accessible wage tracking. The project archive also links smaller public web applications. See individual case studies and public repository links for details.'
+    }
+  ];
+
+  const featured = documents.slice(0, 3);
+  const fallback = 'I could not find a supported answer in the public portfolio. Try naming a project, or contact Samyak directly.';
+  const tokenize = value => (value.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+  const containsPhrase = (normalized, phrase) => normalized.includes(' ' + tokenize(phrase).join(' ') + ' ');
+  const sourceFor = ({ title, url }) => ({ title, url });
+  function result(selected) {
+    return {
+      answer: selected.length ? selected.map(doc => doc.answer).join('\n\n') : fallback,
+      sources: selected.map(sourceFor),
+      mode: 'local_retrieval'
+    };
+  }
+
+  window.answerPortfolio = function answerPortfolio(question) {
+    if (typeof question !== 'string' || !question.trim() || question.length > 500) {
+      return result([]);
+    }
+    const tokens = new Set(tokenize(question));
+    const normalized = ' ' + tokenize(question).join(' ') + ' ';
+    const named = documents.filter(doc => doc.names.some(phrase => containsPhrase(normalized, phrase)));
+    const ranked = documents
+      .map((doc, index) => ({
+        doc, index,
+        score: [...new Set(doc.terms.split(' '))].filter(term => tokens.has(term)).length
+      }))
+      .filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .map(item => item.doc);
+    const compare = ['compare', 'comparison', 'versus', 'vs'].some(term => tokens.has(term));
+    const multiple = ['and', 'both', 'all'].some(term => tokens.has(term));
+
+    if (compare) {
+      const explicit = named.filter(doc => documents.slice(0, 8).includes(doc));
+      if (explicit.length >= 2) return result(explicit);
+      const projectComparison = tokens.has('project') || tokens.has('projects') || tokens.has('portfolio');
+      if (projectComparison) return result(featured);
+      if (explicit.length === 1) return result(explicit);
+      return result([]);
+    }
+    if (named.length) return result(named.slice(0, multiple ? 4 : 2));
+    if (tokens.has('weather') && !['project','projects','app','portfolio','random','exercise'].some(term => tokens.has(term))) return result([]);
+    return result(ranked.slice(0, multiple ? 2 : 1));
+  };
+})();
