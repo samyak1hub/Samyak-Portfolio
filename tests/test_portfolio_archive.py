@@ -85,6 +85,26 @@ class PortfolioArchiveTests(unittest.TestCase):
                         self.assertTrue(link.startswith("/"), link)
                         self.assertTrue((ROOT / link.lstrip("/")).is_file(), link)
 
+    def test_archive_is_indexable_without_javascript(self):
+        entries = re.findall(r'<article class="archive-item">(.*?)</article>', self.index, re.S)
+        expected = {self.string_field(entry, "name") for entry in self.entries
+                    if not re.search(r"\bfeatured\s*:\s*true\b", entry)}
+        actual = {re.search(r"<h3>(.*?)</h3>", entry).group(1) for entry in entries}
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(entries), len(expected))
+
+    def test_metadata_and_private_source_link(self):
+        for file in ROOT.glob("*.html"):
+            if file.name == "admin.html":
+                continue
+            markup = file.read_text(encoding="utf-8")
+            self.assertIn('rel="canonical"', markup, file.name)
+            self.assertIn('property="og:image"', markup, file.name)
+        self.assertIn('"@type":"ProfilePage"', self.index)
+        stock = (ROOT / "stockpredict.html").read_text(encoding="utf-8")
+        self.assertIn("Source repository private", stock)
+        self.assertNotIn('>View source code</a>', stock)
+
     def test_homepage_archive_wiring(self):
         self.assertIn("project-archive", self.home.ids)
         self.assertIn("archive-grid", self.home.ids)
