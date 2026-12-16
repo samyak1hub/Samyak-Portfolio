@@ -303,3 +303,33 @@ dialog img{display:block;max-width:88vw;max-height:78vh;margin-top:12px;object-f
   .intro>div{animation:portfolio-enter .52s ease-out both}
   .intro>.portrait{animation:portfolio-enter .65s ease-out both}
 }
+
+
+/* Beyond the Code — cinematic storytelling layer */
+:root{--bg:#0b1218;--panel:#15232a;--surface:#182831;--ink:#f4efe6;--muted:#b8c2bd;--line:#34454a;--accent:#df9168;--button:#df9168;--buttonText:#151a1c;--soft:#243b42;--serif:Georgia,"Times New Roman",serif}
+body{background:var(--bg);color:var(--ink)}
+body.dark{--bg:#0b1218;--panel:#15232a;--surface:#182831;--ink:#f4efe6;--muted:#b8c2bd;--line:#34454a;--accent:#df9168;--button:#df9168;--buttonText:#151a1c;--soft:#243b42}
+nav{border-color:#ffffff1c}.monogram{border-color:#df9168;color:#df9168}
+.journey-hero{position:relative;min-height:min(820px,88svh);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;padding:clamp(44px,7vw,100px) 0 90px;overflow:hidden}
+.journey-copy{position:relative;z-index:2}.journey-kicker,.chapter-intro>span{font-size:11px;letter-spacing:.18em;font-weight:700;color:#df9168}.journey-kicker span{color:#b8c2bd}
+.journey-copy h1{font:400 clamp(48px,6.7vw,92px)/.98 Georgia,serif;letter-spacing:-.065em;margin:24px 0}.journey-copy h1 em{color:#dfb18f;font-weight:400}
+.journey-copy>p:not(.journey-kicker){max-width:480px;color:#b8c2bd;font-size:18px}
+.journey-cta{display:inline-flex;gap:24px;align-items:center;margin-top:22px;padding:13px 18px;border:1px solid #df9168;color:#f4efe6;border-radius:2px}.journey-cta:hover{background:#df9168;color:#151a1c}
+.journey-scene{position:relative;min-height:480px;aspect-ratio:1.08;overflow:hidden;border:1px solid #ffffff20;background:linear-gradient(180deg,#172c3b 0%,#52636a 42%,#df9168 70%,#243b42 100%);isolation:isolate}
+.scene-sun{position:absolute;width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f6d5a8 0 42%,#f3b88988 65%,transparent 72%);left:49%;top:27%;transform:translate(-50%,-50%)}
+.scene-ridge{position:absolute;inset:auto -10% 0;height:55%;background:#243b42;clip-path:polygon(0 60%,14% 29%,25% 48%,42% 8%,58% 44%,72% 19%,100% 58%,100% 100%,0 100%)}
+.ridge-back{height:65%;background:#40545a;opacity:.8;transform:translateY(-10%) scaleX(1.12)}
+.ridge-front{height:42%;background:linear-gradient(120deg,#10252b,#243b42 65%,#16272d);clip-path:polygon(0 42%,18% 16%,34% 51%,52% 24%,68% 49%,84% 12%,100% 38%,100% 100%,0 100%)}
+.scene-stars{position:absolute;top:12%;left:10%;color:#f4efe6a8;letter-spacing:.7em;font-size:18px}
+.scene-caption{position:absolute;bottom:20px;left:22px;color:#f4efe6;font:italic 17px Georgia,serif;z-index:2}
+.journey-scroll{position:absolute;bottom:24px;left:0;display:flex;gap:18px;align-items:center;font-size:10px;letter-spacing:.2em;color:#b8c2bd}.journey-scroll span{color:#df9168;font-size:18px}
+.chapter-intro{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:24px 0;border-top:1px solid #ffffff24;border-bottom:1px solid #ffffff24;margin-bottom:34px}
+.chapter-intro>p{margin:0;color:#b8c2bd;max-width:620px;font:italic clamp(18px,2.5vw,26px) Georgia,serif}
+.section{border-color:#ffffff24}.section h2{color:#f4efe6}.project p,.section>p,.tile p,.career-timeline p{color:#b8c2bd}
+.project .tags,.archive-item .tags{color:#dfb18f}.case-media{background:#15232a;border-color:#ffffff24}
+.archive-grid,.toolkit,.credentials{border-color:#ffffff24}.archive-item,.tile{border-color:#ffffff24}
+.archive-item a,.archive-item .tags,.archive-item .eyebrow{color:#dfb18f}
+.links a,.project-actions a{border-color:#ffffff36}.links a:first-child,.project-actions .case-link{background:#df9168;color:#151a1c;border-color:#df9168}
+.more-nav>div,dialog{background:#15232a;color:#f4efe6;border-color:#ffffff30}
+@media(max-width:760px){.journey-hero{grid-template-columns:1fr;min-height:auto;padding-top:55px;gap:32px}.journey-scene{min-height:320px;aspect-ratio:1.25}.journey-scroll{position:static;margin-top:2px}.chapter-intro{align-items:flex-start;flex-direction:column;gap:8px}.journey-copy h1{font-size:clamp(48px,11vw,72px)}}
+@media(prefers-reduced-motion:no-preference){.journey-copy{animation:journey-reveal .8s ease both}.journey-scene{animation:journey-reveal 1s .12s ease both}@keyframes journey-reveal{from{opacity:.5;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}}
