@@ -57,12 +57,13 @@ p { color: var(--muted); max-width: 76ch; margin-bottom: 16px; }
 section { border-top: 1px solid var(--line); padding-block: clamp(28px, 5vw, 56px); }
 .section-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(25px,5vw,72px); }
 .section-columns article h2 { font-size: 25px; }
-button, input, select { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); color: var(--ink); }
+button, input, select, textarea { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); color: var(--ink); }
+a, button, summary { touch-action: manipulation; }
 button { cursor: pointer; min-height: 44px; transition: background-color .16s, border-color .16s; }
 button:hover { border-color: var(--accent); }
 button[aria-pressed=true] { background: var(--button); color: var(--buttonText); border-color: var(--button); }
 button:disabled { opacity: .65; cursor: wait; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .architecture-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-top: 25px; }
 .architecture-flow button { text-align: left; flex: 1 1 135px; min-height: 58px; font-weight: 650; }
 .architecture-explanation { border-left: 2px solid var(--accent); margin: 20px 0 0; padding: 14px 19px; min-height: 66px; background: var(--panel); max-width: none; }
@@ -96,7 +97,19 @@ output { font-weight: 700; color: var(--ink); }
   nav { align-items: flex-start; }
 }
 @media(max-width:550px) {
-  nav .nav-links,footer .nav-links { gap: 10px 15px; }
+  nav, footer { gap: 10px; }
+  nav .nav-links,footer .nav-links { gap: 0 15px; min-width: 0; }
+  nav .nav-links a,footer .nav-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  nav .nav-links { width: 100%; }
+  .case-hero, .lab-grid, .section-columns { grid-template-columns: minmax(0, 1fr); }
+  .case-metrics div, .lab-grid section { min-width: 0; overflow-wrap: anywhere; }
+  .tile a, .actions a { overflow-wrap: anywhere; }
+  #command input, #question { min-width: 0; max-width: 100%; }
+  #history, #chat { max-height: 55vh; max-height: 55dvh; overflow-wrap: anywhere; }
+  #chat .turn.user { margin-left: 5%; }
+  #chat .turn.assistant { margin-right: 5%; }
+  input[type=range] { min-height: 44px; }
+  .lab-grid section button { margin-block: 4px; }
   .case-metrics { gap: 9px; }
   .case-metrics strong { font-size: 22px; }
   .architecture-flow button { flex-basis: 115px; font-size: 14px; }
@@ -104,4 +117,12 @@ output { font-weight: 700; color: var(--ink); }
   #command label { grid-column: 1/-1; margin-bottom: 0; }
   .terminal-panel,.lab-grid section { padding: 18px; }
 }
-@media(prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior:auto!important; transition:none!important; } }
+@media(max-width:360px) {
+  main, nav, footer { padding-inline: 16px; }
+  h1 { font-size: clamp(36px, 13vw, 48px); }
+  .case-hero h1 { font-size: 39px; }
+  .case-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .terminal-panel, .lab-grid section { padding: 14px; }
+  #command { grid-template-columns: minmax(0,1fr); gap: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }

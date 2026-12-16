@@ -95,6 +95,22 @@ class PortfolioArchiveTests(unittest.TestCase):
         self.assertIn("window.answerPortfolio", self.index)
         self.assertIn("entries.push", self.index)
 
+    def test_urbantwin_schematic_is_labeled_and_wired(self):
+        case = (ROOT / "urbantwin.html").read_text(encoding="utf-8")
+        page = HomePage(case)
+        self.assertIn("urban-scene", page.ids)
+        self.assertIn("urban-canvas", page.ids)
+        self.assertIn("/urban-visual.js", page.scripts)
+        self.assertIn("not a measured Nagpur map", case)
+        self.assertIn("not actual geographic data", case)
+        for layer in ("spatial", "mobility", "forecasting"):
+            self.assertIn(f'data-urban-layer="{layer}"', case)
+        self.assertTrue((ROOT / "urban-visual.js").is_file())
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js unavailable")
+    def test_urban_visual_javascript_syntax(self):
+        subprocess.check_call(["node", "--check", str(ROOT / "urban-visual.js")], timeout=5)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js unavailable")
     def test_local_assistant_archive_retrieval(self):
         script = r"""
