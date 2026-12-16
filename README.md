@@ -59,3 +59,8 @@ Set a strong unique ADMIN_PASSWORD environment variable in Render. Visit /admin 
 
 ## V3.0 release candidate
 Health endpoint reports version 3.0.0. Contact API is disabled unless ENABLE_CONTACT_STORAGE=1 is explicitly configured after durable storage is provisioned. Admin access requires a strong ADMIN_PASSWORD. CI validates local HTML links, assets and API regressions. Browser interaction, accessibility and performance checks remain manual release gates. Free hosting can cold-start and does not guarantee persistent storage.
+
+
+## Editorial portfolio redesign
+
+The home page retains the three detailed case studies and adds an audited archive of other public work, including collaborative and adapted practice projects. Private source code is not exposed. The original FastAPI service, contact-storage safeguards, administration and analytics remain unchanged. `public/projects-data.js` contains curated public project descriptions; `public/data.js` provides deterministic answers in the browser with no API key or LLM. GitHub data continues to use `/api/github` with a public repository snapshot fallback. The redesigned pages use the existing portrait and real project screenshots, with responsive layouts and reduced-motion support. Run the existing unittest suite before merging.
