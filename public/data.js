@@ -73,7 +73,7 @@
     {
       id: 'skills',
       title: 'Technical skills',
-      url: '/recruiter.html',
+      url: '/recruiter.html#skills',
       names: ['technical skills'],
       terms: 'skills skill python java javascript sql react fastapi numpy pandas programming languages technology technologies nlp generative prompting prompt engineering sqlite mongodb excel',
       answer: "Python, Java, JavaScript, SQL, HTML, CSS, machine learning, NLP, generative AI, prompt engineering, NumPy, Pandas, data analysis, React, FastAPI, SQLite, MongoDB, Git, Power BI and Excel."
@@ -81,7 +81,7 @@
     {
       id: 'education',
       title: 'Education',
-      url: '/recruiter.html',
+      url: '/recruiter.html#education',
       names: ['education', 'kits', 'gbmm', 'bansilal katariya', 'high school', 'junior college', 'class x', 'class xii'],
       terms: 'education degree college school university btech student graduation graduate graduating schooling kits gbmm bansilal secondary',
       answer: "B.Tech in Information Technology, Kavi Kulguru Institute of Technology and Science (KITS), Ramtek, 2023–2027 (expected); Higher Secondary Education (Classes XI–XII), GBMM Junior College, 2021–2023; Secondary Education (Class X), Bansilal Katariya High School, 2020."
@@ -89,7 +89,7 @@
     {
       id: 'experience',
       title: 'Internship',
-      url: '/recruiter.html',
+      url: '/recruiter.html#experience',
       names: ['internship', 'internships', 'intern', 'experience', 'bootcoding', 'inamigos', 'in amigos', 'artificial intelligence intern'],
       terms: 'experience internship internships intern bootcoding inamigos employment ngo',
       answer: "Artificial Intelligence Intern, InAmigos Foundation (6–19 Dec 2026, remote): researched five AI tools and their practical uses, proposed AI solutions for education, traffic management and food waste, and explored responsible AI applications for NGO services. Created an AI-awareness poster on fact-checking before sharing AI answers. The proposed AI solutions were research concepts, not deployed systems. Web Development Intern, Bootcoding (Jan–Mar 2025): built an Amazon-inspired website using HTML, CSS and JavaScript."

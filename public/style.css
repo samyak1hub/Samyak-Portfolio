@@ -303,3 +303,7 @@ dialog img{display:block;max-width:88vw;max-height:78vh;margin-top:12px;object-f
   .intro>div{animation:portfolio-enter .52s ease-out both}
   .intro>.portrait{animation:portfolio-enter .65s ease-out both}
 }
+
+/* Keep skip-link focus visible without introducing an outline around the page. */
+#main:focus{outline:none}
+#answer a,#contact a{text-decoration:underline;text-underline-offset:3px}
