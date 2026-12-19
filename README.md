@@ -64,3 +64,15 @@ Health endpoint reports version 3.0.0. Contact API is disabled unless ENABLE_CON
 ## Editorial portfolio redesign
 
 The home page retains the three detailed case studies and adds an audited archive of other public work, including collaborative and adapted practice projects. Private source code is not exposed. The original FastAPI service, contact-storage safeguards, administration and analytics remain unchanged. `public/projects-data.js` contains curated public project descriptions; `public/data.js` provides deterministic answers in the browser with no API key or LLM. GitHub data continues to use `/api/github` with a public repository snapshot fallback. The redesigned pages use the existing portrait and real project screenshots, with responsive layouts and reduced-motion support. Run the existing unittest suite before merging.
+
+## Recruiter assistant facts
+
+The deterministic assistant uses `public/assistant-facts.json` as the canonical, public-only knowledge base. The server reads this file directly; the browser embeds a generated copy so it can answer without network or API access. After reviewing any fact changes against public evidence, regenerate the browser block:
+
+```bash
+python scripts/sync_assistant_facts.py
+python scripts/sync_assistant_facts.py --check
+python -m unittest discover -s tests -v
+```
+
+The test suite checks browser/server answer parity, approved public source links, and stale generated facts. Do not add private personal details or unverified claims.
