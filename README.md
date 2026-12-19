@@ -84,3 +84,12 @@ The homepage uses responsive WebP previews with explicit intrinsic dimensions, b
 Only content-hashed preview images are fresh-cacheable for one day. Other public profile assets must revalidate, and the downloadable résumé is served with `no-store`. Administrative routes retain their existing protections.
 
 To regenerate preview variants when an original changes, install Pillow in a development environment and run `python scripts/generate_image_previews.py`. Commit the generated preview files and updated homepage references together; old unreferenced variants may be removed. No image-processing dependency is needed in production. Run the regression suite before release.
+
+## Security controls
+
+- The administration HTML template is outside the publicly mounted asset tree. Its two supported URLs and private data APIs still require HTTP Basic authentication and carry `no-store` and `noindex`. The template contains no private data.
+- Registered POST actions and administration have bounded, independent, process-local rate limits. Unknown API paths cannot allocate limiter buckets; a saturated limiter rejects new buckets until expiry. Origin and declared-size checks return the same security headers as other responses.
+- Public page Content Security Policies authorize only same-origin scripts plus hashes of the page's authored inline scripts; event-handler attributes are disallowed. The hashes are calculated once from local templates at startup and kept on conditional page responses. Inline styles remain allowed for compatibility with the existing layout.
+- The GitHub repository refresh uses at most one upstream request at a time per process and backs off 60 seconds after an upstream failure, serving its reviewed fallback.
+
+These are application-level mitigations, not distributed denial-of-service protection or a comprehensive security audit. Use a strong, unique administration secret, HTTPS, correctly configured trusted proxy headers, and durable storage before enabling contact messages. No credentials or contact-form settings are changed by these controls.

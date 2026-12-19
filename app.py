@@ -1,66 +1,65 @@
 from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from collections import defaultdict, deque
 from threading import Lock
 from starlette.concurrency import run_in_threadpool
-import secrets, re
+import secrets, re, posixpath
 from portfolio_assistant import answer_question
+from security_controls import BoundedRateLimiter, load_page_script_hashes, security_headers
+from urllib.parse import urlsplit
+from starlette.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pathlib import Path
 import sqlite3, os, urllib.request, json, time
 ROOT=Path(__file__).parent
 app=FastAPI(title='Samyak Portfolio', docs_url=None, redoc_url=None, openapi_url=None)
-limits=defaultdict(deque)
-lock=Lock()
+limiter=BoundedRateLimiter()
 security=HTTPBasic()
+PAGE_HASHES=load_page_script_hashes(ROOT)
+ADMIN_ROUTES={'/admin','/admin.html','/api/admin/messages','/api/admin/analytics'}
+POST_LIMITS={'/api/contact':3,'/api/ask':20}
+
+def allowed_origin(origin, host):
+ try:
+  url=urlsplit(origin)
+  return url.scheme in ('http','https') and url.netloc == host and not (url.path or url.query or url.fragment or url.username or url.password)
+ except ValueError:
+  return False
+
 @app.middleware('http')
 async def protect(request, call_next):
- from starlette.responses import JSONResponse
- if request.url.path.startswith('/api/admin/') or request.url.path in ('/admin','/admin.html'):
-  key=(request.client.host,'admin')
-  now=time.monotonic()
-  with lock:
-   for k in list(limits):
-    if not limits[k] or now-limits[k][-1]>60: del limits[k]
-   q=limits[key]
-   while q and now-q[0]>60: q.popleft()
-   if len(q)>=60: return JSONResponse({'detail':'Try again later'},status_code=429,headers={'Cache-Control':'no-store'})
-   q.append(now)
- if request.method=='POST' and request.url.path.startswith('/api/'):
-  if not request.headers.get('content-length','').isdigit() or int(request.headers['content-length'])>16000:
-   return JSONResponse({'detail':'Invalid request size'},status_code=413)
+ path=request.url.path
+ normalized='/' + posixpath.normpath(path).lstrip('/')
+ admin=normalized in ADMIN_ROUTES or normalized.startswith('/api/admin/')
+ client=request.client.host if request.client else 'unknown'
+ def reject(detail, status):
+  return security_headers(JSONResponse({'detail':detail},status_code=status,headers={'Cache-Control':'no-store'}),admin=admin)
+ # Only registered actions allocate client buckets. Never trust arbitrary path keys.
+ if path in ADMIN_ROUTES:
+  if not limiter.allow((client,'admin'),60):
+   return reject('Try again later',429)
+ if request.method=='POST' and path in POST_LIMITS:
+  length=request.headers.get('content-length','')
+  if not length.isascii() or not length.isdigit() or len(length)>5 or int(length)>16000:
+   return reject('Invalid request size',413)
   origin=request.headers.get('origin')
-  if origin and origin.split('://')[-1]!=request.headers.get('host'):
-   return JSONResponse({'detail':'Origin rejected'},status_code=403)
-  key=(request.client.host,request.url.path)
-  now=time.monotonic()
-  with lock:
-   for k in list(limits):
-    if not limits[k] or now-limits[k][-1]>60: del limits[k]
-   q=limits[key]
-   while q and now-q[0]>60: q.popleft()
-   if len(q)>= (3 if request.url.path=='/api/contact' else 20): return JSONResponse({'detail':'Try again later'},status_code=429)
-   q.append(now)
+  if origin and not allowed_origin(origin,request.headers.get('host','')):
+   return reject('Origin rejected',403)
+  if not limiter.allow((client,path),POST_LIMITS[path]):
+   return reject('Try again later',429)
  response=await call_next(request)
- if request.url.path.startswith('/api/admin/') or request.url.path in ('/admin','/admin.html'):
-  response.headers['Cache-Control']='no-store'
-  response.headers['X-Robots-Tag']='noindex'
  # Keep personal/public profile content fresh across releases. Only versioned,
  # content-hashed preview images get a positive freshness lifetime.
  if request.method in ('GET','HEAD') and response.status_code in (200,206,304):
-  path=request.url.path
+  path=normalized
   if re.fullmatch(r'/(portrait|urbantwin|stockpredict|haqbol)-(320|480|640|1200)\.[0-9a-f]{12}\.webp',path):
    response.headers['Cache-Control']='public, max-age=86400'
   elif path=='/resume.pdf':
    response.headers['Cache-Control']='no-store'
   elif path in TRACKED_PAGES or (not path.startswith('/api/') and path not in ('/admin','/admin.html') and path.endswith(('.js','.css','.json','.webp','.svg','.txt','.xml'))):
    response.headers['Cache-Control']='no-cache'
- response.headers['X-Content-Type-Options']='nosniff'
- response.headers['X-Frame-Options']='DENY'
- response.headers['Referrer-Policy']='strict-origin-when-cross-origin'
- response.headers['Permissions-Policy']='camera=(), microphone=(), geolocation=()'
- response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+ # Only reviewed local page scripts are allowed inline. Error responses have no hashes.
+ security_headers(response,admin=admin,script_hashes=PAGE_HASHES.get(normalized,()) if response.status_code==304 or response.headers.get('content-type','').startswith('text/html') else ())
  if request.method=='GET' and response.status_code==200 and request.url.path in TRACKED_PAGES and request.headers.get('dnt')!='1' and request.headers.get('sec-gpc')!='1':
   await run_in_threadpool(record_view,request.url.path)
  return response
@@ -91,17 +90,36 @@ class Question(BaseModel):
 def ask(q:Question):
  return answer_question(q.question)
 cache={}
+github_refresh=Lock()
+github_snapshot=json.loads((ROOT/'public'/'github-snapshot.json').read_text())
+
+def github_fallback():
+ data=cache.get('data')
+ if data is not None: return [dict(r,stale=True) for r in data]
+ return github_snapshot
+
 @app.get('/api/github')
 def github():
- if cache and time.time()-cache['time']<600:return cache['data']
+ now=time.monotonic()
+ if cache.get('data') is not None and now-cache['time']<600:return cache['data']
+ if now<cache.get('retry_after',0): return github_fallback()
+ if not github_refresh.acquire(blocking=False): return github_fallback()
  try:
-  req=urllib.request.Request('https://api.github.com/users/samyak1hub/repos?per_page=100&sort=updated&direction=desc',headers={'User-Agent':'SamyakPortfolio'})
-  with urllib.request.urlopen(req,timeout=8) as r: repos=json.load(r)
-  data=[{k:r[k] for k in ('name','html_url','stargazers_count','forks_count','language','updated_at')} for r in repos if not r['fork']]
-  cache.update(time=time.time(),data=data);return data
- except Exception:
-  if cache.get('data'): return [dict(r,stale=True) for r in cache['data']]
-  return json.loads((ROOT/'public'/'github-snapshot.json').read_text())
+  now=time.monotonic()
+  if cache.get('data') is not None and now-cache['time']<600:return cache['data']
+  if now<cache.get('retry_after',0):return github_fallback()
+  try:
+   req=urllib.request.Request('https://api.github.com/users/samyak1hub/repos?per_page=100&sort=updated&direction=desc',headers={'User-Agent':'SamyakPortfolio'})
+   with urllib.request.urlopen(req,timeout=8) as r: repos=json.load(r)
+   data=[{k:r[k] for k in ('name','html_url','stargazers_count','forks_count','language','updated_at')} for r in repos if not r['fork']]
+   cache.update(time=time.monotonic(),data=data)
+   cache.pop('retry_after',None)
+   return data
+  except Exception:
+   cache['retry_after']=time.monotonic()+60
+   return github_fallback()
+ finally:
+  github_refresh.release()
 @app.get('/api/health')
 def health(): return {'status':'ok','version':'3.0.0'}
 def require_admin(credentials:HTTPBasicCredentials=Depends(security)):
@@ -126,5 +144,5 @@ def analytics(_=Depends(require_admin)):
 @app.get('/admin')
 def admin(_=Depends(require_admin)):
  from fastapi.responses import FileResponse
- return FileResponse(ROOT/'public'/'admin.html',headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex'})
+ return FileResponse(ROOT/'private'/'admin.html',headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex'})
 app.mount('/', StaticFiles(directory=ROOT/'public',html=True),name='site')
