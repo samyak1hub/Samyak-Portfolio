@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from threading import Lock
 from starlette.concurrency import run_in_threadpool
-import secrets, re, posixpath
+import secrets, re, posixpath, mimetypes
 from portfolio_assistant import answer_question
 from security_controls import BoundedRateLimiter, load_page_script_hashes, security_headers
 from urllib.parse import urlsplit
@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field
 from pathlib import Path
 import sqlite3, os, urllib.request, json, time
 ROOT=Path(__file__).parent
+# Python slim images may lack the OS MIME database; WebP must still be served as an image.
+mimetypes.add_type('image/webp', '.webp')
 app=FastAPI(title='Samyak Portfolio', docs_url=None, redoc_url=None, openapi_url=None)
 limiter=BoundedRateLimiter()
 security=HTTPBasic()

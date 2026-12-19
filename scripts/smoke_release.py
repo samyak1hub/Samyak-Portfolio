@@ -89,7 +89,7 @@ class ReleaseSmoke:
         if file.name == "resume.pdf":
             require("no-store" in cache and "application/pdf" in headers.get("Content-Type", ""), f"{path}: PDF privacy or type")
         elif re.fullmatch(r"(portrait|urbantwin|stockpredict|haqbol)-(320|480|640|1200)\.[0-9a-f]{12}\.webp", file.name):
-            require("max-age=86400" in cache and "image/webp" in headers.get("Content-Type", ""), f"{path}: preview cache or type")
+            require("max-age=86400" in cache and "image/webp" in headers.get("Content-Type", ""), f"{path}: preview cache or type (Cache-Control={cache!r}, Content-Type={headers.get('Content-Type')!r})")
         else:
             require("no-cache" in cache, f"{path}: must revalidate")
         print(f"PASS {path}", flush=True)
