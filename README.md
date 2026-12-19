@@ -76,3 +76,11 @@ python -m unittest discover -s tests -v
 ```
 
 The test suite checks browser/server answer parity, approved public source links, and stale generated facts. Do not add private personal details or unverified claims.
+
+## Homepage transfer performance
+
+The homepage uses responsive WebP previews with explicit intrinsic dimensions, browser-selected `srcset` sizes and lazy loading below the fold. Full-resolution project screenshots remain available in the case studies and image viewer. The original portrait and résumé are unchanged. The GitHub repository request starts only as its section approaches the viewport (or immediately on browsers without IntersectionObserver); the existing verified snapshot fallback remains. The homepage assistant script is deferred.
+
+Only content-hashed preview images are fresh-cacheable for one day. Other public profile assets must revalidate, and the downloadable résumé is served with `no-store`. Administrative routes retain their existing protections.
+
+To regenerate preview variants when an original changes, install Pillow in a development environment and run `python scripts/generate_image_previews.py`. Commit the generated preview files and updated homepage references together; old unreferenced variants may be removed. No image-processing dependency is needed in production. Run the regression suite before release.

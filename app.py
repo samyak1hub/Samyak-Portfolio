@@ -46,6 +46,16 @@ async def protect(request, call_next):
  if request.url.path.startswith('/api/admin/') or request.url.path in ('/admin','/admin.html'):
   response.headers['Cache-Control']='no-store'
   response.headers['X-Robots-Tag']='noindex'
+ # Keep personal/public profile content fresh across releases. Only versioned,
+ # content-hashed preview images get a positive freshness lifetime.
+ if request.method in ('GET','HEAD') and response.status_code in (200,206,304):
+  path=request.url.path
+  if re.fullmatch(r'/(portrait|urbantwin|stockpredict|haqbol)-(320|480|640|1200)\.[0-9a-f]{12}\.webp',path):
+   response.headers['Cache-Control']='public, max-age=86400'
+  elif path=='/resume.pdf':
+   response.headers['Cache-Control']='no-store'
+  elif path in TRACKED_PAGES or (not path.startswith('/api/') and path not in ('/admin','/admin.html') and path.endswith(('.js','.css','.json','.webp','.svg','.txt','.xml'))):
+   response.headers['Cache-Control']='no-cache'
  response.headers['X-Content-Type-Options']='nosniff'
  response.headers['X-Frame-Options']='DENY'
  response.headers['Referrer-Policy']='strict-origin-when-cross-origin'
