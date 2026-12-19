@@ -126,3 +126,9 @@ output { font-weight: 700; color: var(--ink); }
   #command { grid-template-columns: minmax(0,1fr); gap: 8px; }
 }
 @media(prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
+
+/* Keyboard navigation: stay out of the layout until the skip link is focused. */
+.skip{position:fixed;inset-block-start:12px;inset-inline-start:12px;z-index:100;transform:translateY(calc(-100% - 24px));padding:10px 14px;border:1px solid var(--accent);border-radius:3px;background:var(--panel);color:var(--ink)}
+.skip:focus{transform:none}
+#main:focus{outline:none}
+#skills,#experience,#education{scroll-margin-top:20px}
