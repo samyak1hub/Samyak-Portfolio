@@ -80,6 +80,7 @@ class PerformanceTests(unittest.TestCase):
             for method in ('GET','HEAD'):
                 res = client.request(method, '/'+preview.name)
                 self.assertEqual(res.headers['cache-control'], 'public, max-age=86400')
+                self.assertEqual(res.headers['content-type'], 'image/webp')
             cached = client.get('/'+preview.name, headers={'If-None-Match':res.headers['etag']})
             self.assertEqual(cached.status_code, 304)
             self.assertEqual(cached.headers['cache-control'], 'public, max-age=86400')
@@ -87,6 +88,25 @@ class PerformanceTests(unittest.TestCase):
             self.assertEqual(client.get('/resume.pdf',headers={'Range':'bytes=0-19'}).headers['cache-control'], 'no-store')
             self.assertEqual(client.get('/api/admin/messages').headers['cache-control'], 'no-store')
             self.assertNotIn('max-age', client.get('/not-a-real-image.webp').headers.get('cache-control',''))
+
+    def test_webp_type_without_system_mime_database(self):
+        # Fresh interpreter: emulate the production slim image without OS MIME mappings.
+        import sys
+        driver = """
+import mimetypes
+mimetypes.knownfiles = []
+mimetypes.init([])
+mimetypes.types_map.pop('.webp', None)
+mimetypes.common_types.pop('.webp', None)
+from fastapi.testclient import TestClient
+from app import app, ROOT
+with TestClient(app) as client:
+    for file in (ROOT / 'public').glob('*.webp'):
+        response = client.get('/' + file.name)
+        assert response.status_code == 200, file.name
+        assert response.headers['content-type'] == 'image/webp', (file.name, response.headers['content-type'])
+"""
+        subprocess.check_call([sys.executable, '-c', driver], cwd=PUBLIC.parent, timeout=10)
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js unavailable')
     def test_repository_network_request_is_lazy_and_runs_once(self):

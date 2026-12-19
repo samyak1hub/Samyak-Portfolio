@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from threading import Lock
 from starlette.concurrency import run_in_threadpool
-import secrets, re, posixpath
+import secrets, re, posixpath, mimetypes
 from portfolio_assistant import answer_question
 from security_controls import BoundedRateLimiter, load_page_script_hashes, security_headers
 from urllib.parse import urlsplit
@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field
 from pathlib import Path
 import sqlite3, os, urllib.request, json, time
 ROOT=Path(__file__).parent
+# Python slim images may lack the OS MIME database; WebP must still be served as an image.
+mimetypes.add_type('image/webp', '.webp')
 app=FastAPI(title='Samyak Portfolio', docs_url=None, redoc_url=None, openapi_url=None)
 limiter=BoundedRateLimiter()
 security=HTTPBasic()
@@ -121,7 +123,10 @@ def github():
  finally:
   github_refresh.release()
 @app.get('/api/health')
-def health(): return {'status':'ok','version':'3.0.0'}
+def health():
+ commit=os.getenv('RENDER_GIT_COMMIT') or os.getenv('PORTFOLIO_RELEASE_SHA','')
+ if not re.fullmatch(r'[0-9a-f]{40}',commit): commit=None
+ return JSONResponse({'status':'ok','version':'3.0.0','commit':commit},headers={'Cache-Control':'no-store'})
 def require_admin(credentials:HTTPBasicCredentials=Depends(security)):
  password=os.getenv('ADMIN_PASSWORD','')
  if not password or not secrets.compare_digest(credentials.username.encode(),b'admin') or not secrets.compare_digest(credentials.password.encode(),password.encode()):
