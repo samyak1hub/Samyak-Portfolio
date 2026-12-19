@@ -58,7 +58,7 @@ Set a strong unique ADMIN_PASSWORD environment variable in Render. Visit /admin 
 
 
 ## V3.0 release candidate
-Health endpoint reports version 3.0.0. Contact API is disabled unless ENABLE_CONTACT_STORAGE=1 is explicitly configured after durable storage is provisioned. Admin access requires a strong ADMIN_PASSWORD. CI validates local HTML links, assets and API regressions. Browser interaction, accessibility and performance checks remain manual release gates. Free hosting can cold-start and does not guarantee persistent storage.
+Health endpoint reports version 3.0.0. Contact API is disabled unless ENABLE_CONTACT_STORAGE=1 is explicitly configured after durable storage is provisioned. Admin access requires a strong ADMIN_PASSWORD. CI validates local HTML links, assets and API regressions. CI also runs browser interaction smoke checks; full accessibility audits and measured real-device performance remain separate verification tasks. Free hosting can cold-start and does not guarantee persistent storage.
 
 
 ## Editorial portfolio redesign
@@ -93,3 +93,24 @@ To regenerate preview variants when an original changes, install Pillow in a dev
 - The GitHub repository refresh uses at most one upstream request at a time per process and backs off 60 seconds after an upstream failure, serving its reviewed fallback.
 
 These are application-level mitigations, not distributed denial-of-service protection or a comprehensive security audit. Use a strong, unique administration secret, HTTPS, correctly configured trusted proxy headers, and durable storage before enabling contact messages. No credentials or contact-form settings are changed by these controls.
+
+## Release and reliability checks
+
+The GitHub Actions workflow runs on pull requests and branch pushes. Its three stages are:
+
+1. Python and JavaScript regression suite, generated-fact consistency, and compilation checks.
+2. Build the actual Dockerfile, start the image locally with an expected commit SHA, and run the HTTP release checks plus desktop/mobile Chromium interaction smoke checks. Browser installation is CI-only.
+3. On main pushes, wait up to five minutes for Render's commit to match the checked-out SHA, then run the same HTTP checks against the public deployment. Render supplies the public `RENDER_GIT_COMMIT`; local/CI runs use `PORTFOLIO_RELEASE_SHA`. The health endpoint exposes only the validated 40-character commit or null, never other environment values, and is not cacheable.
+
+The HTTP checker compares all public asset bytes (including the privacy-reviewed résumé), verifies cache and security policies, checks unauthenticated admin denial, checks assistant responses, and rechecks the deployed revision. Synthetic requests opt out of analytics. It rejects an older release rather than accepting an unrelated healthy deployment.
+
+Manual usage after starting the actual app with `PORTFOLIO_RELEASE_SHA` equal to the expected commit:
+
+```bash
+python scripts/smoke_release.py --base-url http://127.0.0.1:8000 --commit "$PORTFOLIO_RELEASE_SHA"
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+python scripts/browser_smoke.py
+```
+
+CI reports failures but does not alter Render settings, trigger a deploy, publish artifacts, roll back a release, or configure branch protection. Render's existing auto-deploy remains independent; make the pre-merge checks required through repository branch protection if stronger release enforcement is desired. The smoke tests do not establish full accessibility compliance, security certification, or guaranteed uptime.

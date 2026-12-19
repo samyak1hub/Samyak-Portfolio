@@ -5,14 +5,70 @@ on:
     branches: [main, release-readiness]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt -r requirements-dev.txt
-      - run: python -m compileall -q app.py
+      - run: python -m compileall -q app.py portfolio_assistant.py security_controls.py scripts
+      - run: python scripts/sync_assistant_facts.py --check
+      - run: node --version
       - run: python -m unittest discover -s tests -v
+
+  production-smoke:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser checks (CI only)
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Build production image
+        run: docker build -t portfolio:ci .
+      - name: Verify running image
+        env:
+          PORTFOLIO_RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          docker run -d --rm --name portfolio-smoke -p 127.0.0.1:8000:8000 -e PORTFOLIO_RELEASE_SHA portfolio:ci
+          trap 'docker logs portfolio-smoke || true; docker stop portfolio-smoke || true' EXIT
+          python scripts/smoke_release.py --commit "$PORTFOLIO_RELEASE_SHA" --wait-seconds 60
+          python scripts/browser_smoke.py
+
+  deployed-smoke:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, production-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wait for exact Render release and verify it
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: python scripts/smoke_release.py --base-url https://samyak-portfolio.onrender.com --commit "$EXPECTED_COMMIT" --wait-seconds 300

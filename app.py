@@ -121,7 +121,10 @@ def github():
  finally:
   github_refresh.release()
 @app.get('/api/health')
-def health(): return {'status':'ok','version':'3.0.0'}
+def health():
+ commit=os.getenv('RENDER_GIT_COMMIT') or os.getenv('PORTFOLIO_RELEASE_SHA','')
+ if not re.fullmatch(r'[0-9a-f]{40}',commit): commit=None
+ return JSONResponse({'status':'ok','version':'3.0.0','commit':commit},headers={'Cache-Control':'no-store'})
 def require_admin(credentials:HTTPBasicCredentials=Depends(security)):
  password=os.getenv('ADMIN_PASSWORD','')
  if not password or not secrets.compare_digest(credentials.username.encode(),b'admin') or not secrets.compare_digest(credentials.password.encode(),password.encode()):
