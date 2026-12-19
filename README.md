@@ -32,7 +32,7 @@ On hosting tiers that do not support persistent disks, **disable the contact for
 
 The private `/api/admin/messages` endpoint requires HTTP Basic username `admin` and the configured `ADMIN_PASSWORD`; use it over HTTPS only. The app has in-process rate limiting and basic request validation, but it is not a substitute for production-grade spam controls, a trusted reverse-proxy configuration, monitoring, and security review.
 
-Before making the site public, inspect `public/resume.pdf` for personal information (including phone number) and review the engineering notes for accuracy.
+Before publishing any revision, review `public/resume.pdf` for personal information and verify public career claims. The public copy uses the existing professional contact email and LinkedIn; do not include personal phone numbers, private offer letters, donor information or raw internship submissions.
 
 ## Architecture
 
