@@ -307,3 +307,70 @@ dialog img{display:block;max-width:88vw;max-height:78vh;margin-top:12px;object-f
 /* Keep skip-link focus visible without introducing an outline around the page. */
 #main:focus{outline:none}
 #answer a,#contact a{text-decoration:underline;text-underline-offset:3px}
+
+/* Beyond the Code: layered illustrated sunset, scoped to the homepage hero.
+   Independent CSS implementation of the Charles Hero Effects design approach. */
+.journey-hero {
+  --journey-accent:#8e452c;
+  --journey-em:#8e452c;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;gap:clamp(28px,5vw,76px);
+  padding:clamp(42px,6vw,88px) 0 56px;
+  border-bottom:1px solid var(--line);
+}
+body.dark .journey-hero{--journey-accent:#df9168;--journey-em:#dfb18f}
+.journey-copy{min-width:0}
+.journey-kicker{font-size:11px;letter-spacing:.15em;font-weight:700;color:var(--journey-accent)}
+.journey-kicker span{color:var(--muted)}
+.journey-headline{font:400 clamp(44px,6.6vw,92px)/1.02 Georgia,serif;letter-spacing:-.065em;margin:24px 0;color:var(--ink);overflow-wrap:normal}
+.journey-headline em{color:var(--journey-em);font-weight:400}
+.journey-description{max-width:480px;color:var(--muted);font-size:18px}
+.journey-actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:24px}
+.journey-cta,.journey-secondary{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.journey-cta{gap:20px;padding:10px 15px;border:1px solid var(--journey-accent);border-radius:2px}
+.journey-cta:hover{background:var(--button);color:var(--buttonText);border-color:var(--button)}
+.journey-secondary{color:var(--journey-accent);text-decoration:underline;text-underline-offset:4px}
+.journey-scene{
+  --near-x:0px;--near-y:0px;--far-x:0px;--far-y:0px;
+  position:relative;min-height:360px;aspect-ratio:1.08;overflow:hidden;
+  border:1px solid var(--line);isolation:isolate;
+  background:linear-gradient(180deg,#172c3b 0%,#52636a 42%,#df9168 70%,#243b42 100%);
+}
+.journey-scene>div{position:absolute;pointer-events:none}
+.scene-sun{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f6d5a8 0 42%,#f3b88988 65%,transparent 72%);left:49%;top:27%;transform:translate(-50%,-50%)}
+.scene-clouds{
+  inset:5% -12% 20%;opacity:.58;
+  background:
+    radial-gradient(ellipse 25% 8% at 30% 29%,#e2bcac80 0%,#d7a79936 55%,transparent 100%),
+    radial-gradient(ellipse 32% 9% at 75% 48%,#f3ccad70 0%,#e8b89a33 58%,transparent 100%),
+    radial-gradient(ellipse 36% 6% at 19% 54%,#9d8d8e70 0%,transparent 100%);
+}
+.scene-rays{
+  inset:0;opacity:.52;
+  background:conic-gradient(from 0deg at 49% 27%,transparent 0 22deg,#ffd5a733 30deg,transparent 37deg 67deg,#ffdfb05c 79deg,transparent 90deg 109deg,#ffda9b4a 122deg,transparent 135deg 159deg,#ffdfa55c 170deg,transparent 184deg 209deg,#ffe3be50 221deg,transparent 234deg 270deg,#ffd5a733 284deg,transparent 300deg 360deg);
+  mask-image:radial-gradient(ellipse at 49% 27%,#000 0%,#0009 32%,transparent 76%);
+}
+.scene-ridge{inset:auto -12% -9%;height:65%;background:#243b42;clip-path:polygon(0 60%,14% 29%,25% 48%,42% 8%,58% 44%,72% 19%,100% 58%,100% 100%,0 100%)}
+.ridge-back{height:75%;background:#40545a;opacity:.9;translate:var(--far-x) var(--far-y)}
+.ridge-front{height:51%;background:linear-gradient(120deg,#10252b,#243b42 65%,#16272d);clip-path:polygon(0 42%,18% 16%,34% 51%,52% 24%,68% 49%,84% 12%,100% 38%,100% 100%,0 100%);translate:var(--near-x) var(--near-y)}
+.scene-stars{top:12%;left:10%;color:#f4efe6a8;letter-spacing:.7em;font-size:18px}
+.scene-caption{bottom:18px;left:22px;right:18px;color:#f4efe6;font:italic 17px Georgia,serif}
+@media(max-width:760px){
+  .journey-hero{grid-template-columns:1fr;padding:32px 0 36px;gap:26px}
+  .journey-scene{min-height:245px;aspect-ratio:1.25}
+  .journey-headline{font-size:clamp(42px,10.6vw,72px);margin:16px 0}
+  .journey-description{font-size:16px}
+  .journey-actions{margin-top:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  /* Three finite, cumulative reveals: clouds, layered depth, then sunlight. */
+  .scene-clouds{animation:journey-clouds .9s .65s ease-out both}
+  .ridge-back{animation:journey-far 1s 1.55s ease-in-out both;transition:translate .24s ease-out}
+  .ridge-front{animation:journey-near 1s 1.55s ease-in-out both;transition:translate .24s ease-out}
+  .scene-rays{animation:journey-light 1.05s 2.55s ease-out both}
+  @keyframes journey-clouds{from{opacity:0;transform:translateX(-5%)}to{opacity:.58;transform:translateX(0)}}
+  @keyframes journey-far{0%{transform:translateX(0)}55%{transform:translateX(3%)}100%{transform:translateX(0)}}
+  @keyframes journey-near{0%{transform:translateX(0)}55%{transform:translateX(-5%)}100%{transform:translateX(0)}}
+  @keyframes journey-light{from{opacity:0}to{opacity:.52}}
+}
+@media(prefers-reduced-motion:reduce){.journey-scene{--near-x:0px!important;--near-y:0px!important;--far-x:0px!important;--far-y:0px!important}}

@@ -114,3 +114,27 @@ python scripts/browser_smoke.py
 ```
 
 CI reports failures but does not alter Render settings, trigger a deploy, publish artifacts, roll back a release, or configure branch protection. Render's existing auto-deploy remains independent; make the pre-merge checks required through repository branch protection if stronger release enforcement is desired. The smoke tests do not establish full accessibility compliance, security certification, or guaranteed uptime.
+
+### Beyond the Code hero (review branch)
+
+The existing cinematic sunset scene is carried forward from the
+`beyond-the-code-theme` branch onto current main, without replacing the
+updated portfolio content, recruiter assistant, résumé, or security controls.
+The [Charles Hero Effects skill](https://github.com/LemonFace0309/charles-skills/tree/main/skills/drops/charles-hero-effects)
+provides the inspiration for the cumulative reveal (clouds, depth, god rays).
+Its repository is MIT licensed. This implementation is original CSS and
+vanilla JavaScript for the existing illustration: no third-party shaders,
+Canvas UI code, depth model, external images, package installs, or remote
+requests. Layer parallax is not a per-pixel photographic depth-map warp.
+The source skill notes that Canvas UI has a Commons Clause restriction and
+Depth Anything V2 Base/Large are non-commercial; neither is used here.
+
+The three reveals complete in 3.6 seconds, then stop. Pointer movement on a
+fine pointer moves only the mountain layers; touch uses the one-time reveal.
+Reduced-motion users see the static final scene. The existing light/dark
+switch continues to control the surrounding interface.
+
+Preview locally with `python -m uvicorn app:app --port 8000`, then visit
+`http://127.0.0.1:8000/`. The full unit suite and `scripts/browser_smoke.py`
+are the regression checks; the latter includes desktop and mobile hero
+checks. No deployment is required for review.

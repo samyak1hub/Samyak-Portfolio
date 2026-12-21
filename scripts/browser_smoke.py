@@ -79,6 +79,49 @@ def check_viewport(browser, base_url, width, height, dpr):
         context.close()
 
 
+def check_cinematic_hero(browser, base_url, width, height, mobile):
+    """Verify finite stacked reveals, pointer depth and accessible static fallback."""
+    context = browser.new_context(
+        viewport={"width": width, "height": height}, device_scale_factor=1,
+        is_mobile=mobile, has_touch=mobile, reduced_motion="no-preference",
+        extra_http_headers={"DNT": "1", "Sec-GPC": "1"},
+    )
+    page = context.new_page()
+    page.set_default_timeout(10000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base_url, wait_until="load")
+        scene = page.locator(".journey-scene")
+        expect(scene).to_be_visible()
+        expect(page.locator(".journey-cta")).to_have_attribute("href", "#projects")
+        expect(page.locator(".journey-secondary")).to_have_attribute("href", "/recruiter.html")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator(".journey-cta").bounding_box()["height"] >= 44
+        # No external dependencies or infinite animation. CSS runs once on touch and mouse.
+        page.wait_for_function("""() => {
+            const opacity = selector => Number(getComputedStyle(document.querySelector(selector)).opacity);
+            return opacity('.scene-clouds') >= .57 && opacity('.scene-rays') >= .51 &&
+                !document.querySelector('.journey-scene').getAnimations({subtree:true})
+                    .some(animation => animation.playState === 'running');
+        }""")
+        if not mobile:
+            bounds = scene.bounding_box()
+            page.mouse.move(bounds["x"] + bounds["width"] * .8, bounds["y"] + bounds["height"] * .5)
+            page.wait_for_function("""() => parseFloat(document.querySelector('.journey-scene').style.getPropertyValue('--near-x')) > 0""")
+            assert scene.evaluate("el => parseFloat(el.style.getPropertyValue('--far-x')) < 0")
+            page.mouse.move(1, 1)
+            page.wait_for_function("() => !document.querySelector('.journey-scene').style.getPropertyValue('--near-x')")
+        page.emulate_media(reduced_motion="reduce")
+        assert scene.evaluate("el => !el.getAnimations({subtree:true}).some(a => a.playState === 'running')")
+        assert page.locator(".scene-rays").evaluate("el => Number(getComputedStyle(el).opacity) >= .51")
+        assert page.locator(".ridge-front").evaluate("el => getComputedStyle(el).translate.split(' ').every(v => parseFloat(v) === 0)")
+        assert not errors, "; ".join(errors)
+        print(f"PASS cinematic hero {width}x{height}: layout, finite reveals, motion fallback, depth", flush=True)
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
@@ -88,6 +131,8 @@ def main():
         try:
             check_viewport(browser, args.base_url.rstrip("/"), 1280, 900, 1)
             check_viewport(browser, args.base_url.rstrip("/"), 390, 844, 2)
+            check_cinematic_hero(browser, args.base_url.rstrip("/"), 1280, 900, False)
+            check_cinematic_hero(browser, args.base_url.rstrip("/"), 390, 844, True)
         finally:
             browser.close()
 
