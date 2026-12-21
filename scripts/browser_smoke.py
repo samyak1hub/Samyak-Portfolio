@@ -1,6 +1,7 @@
 """Headless Chromium release checks for real public-page interactions."""
 import argparse
 import json
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -105,6 +106,11 @@ def check_cinematic_hero(browser, base_url, width, height, mobile):
                 !document.querySelector('.journey-scene').getAnimations({subtree:true})
                     .some(animation => animation.playState === 'running');
         }""")
+        preview_dir = os.getenv("PORTFOLIO_PREVIEW_DIR")
+        if preview_dir:
+            path = Path(preview_dir)
+            path.mkdir(parents=True, exist_ok=True)
+            page.locator(".journey-hero").screenshot(path=str(path / f"hero-{width}.png"), animations="disabled")
         if not mobile:
             bounds = scene.bounding_box()
             page.mouse.move(bounds["x"] + bounds["width"] * .8, bounds["y"] + bounds["height"] * .5)
