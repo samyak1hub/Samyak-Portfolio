@@ -114,3 +114,7 @@ python scripts/browser_smoke.py
 ```
 
 CI reports failures but does not alter Render settings, trigger a deploy, publish artifacts, roll back a release, or configure branch protection. Render's existing auto-deploy remains independent; make the pre-merge checks required through repository branch protection if stronger release enforcement is desired. The smoke tests do not establish full accessibility compliance, security certification, or guaranteed uptime.
+
+## Interactive portfolio on GitHub Pages
+
+The `docs/` directory contains the full interactive portfolio, including local animation assets, the HD caravan footer, and the cinematic journal interlude. GitHub Pages can publish it directly from `main` / `/docs` without a build step. The original FastAPI application and its case-study pages remain in `public/` and are still deployed separately on Render.
