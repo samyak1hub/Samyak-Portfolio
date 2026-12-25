@@ -1,0 +1,158 @@
+(() => {
+  'use strict';
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINAL_STATS = [
+    ['2,789', '56', '5 min'],
+    ['15', '6', '12'],
+    ['3', 'Voice + text', 'PDF']
+  ];
+
+  function snapStats(root = document) {
+    const cards = Array.from(root.querySelectorAll('#work .project'));
+    cards.forEach((card, idx) => {
+      const target = FINAL_STATS[idx];
+      if (!target) return;
+      const nums = Array.from(card.querySelectorAll('.stats b'));
+      nums.forEach((el, j) => {
+        if (target[j] && el.textContent.trim() !== target[j]) {
+          el.textContent = target[j];
+        }
+      });
+    });
+  }
+
+  function settleAll(scope = document) {
+    scope.querySelectorAll('.magic-bento__cell').forEach((cell) => {
+      cell.setAttribute('data-state', 'in');
+    });
+    scope.querySelectorAll('.reveal').forEach((el) => {
+      el.classList.add('is-settled');
+      el.style.opacity = '1';
+      el.style.filter = 'none';
+      el.style.transform = 'none';
+    });
+    scope.querySelectorAll('.scroll-reveal-piece, .scroll-reveal-word').forEach((el) => {
+      el.classList.add('is-settled');
+      el.style.opacity = '1';
+      el.style.filter = 'none';
+      el.style.transform = 'none';
+    });
+  }
+
+  function settleVisibleOrAbove() {
+    const threshold = window.innerHeight + 160;
+    document.querySelectorAll('.magic-bento__cell, .reveal').forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= threshold) {
+        if (el.classList.contains('magic-bento__cell')) {
+          el.setAttribute('data-state', 'in');
+        } else {
+          el.classList.add('is-settled');
+          el.style.opacity = '1';
+          el.style.filter = 'none';
+          el.style.transform = 'none';
+        }
+      }
+    });
+    document.querySelectorAll('.scroll-reveal-text').forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= threshold) {
+        el.querySelectorAll('.scroll-reveal-piece, .scroll-reveal-word').forEach((piece) => {
+          piece.classList.add('is-settled');
+          piece.style.opacity = '1';
+          piece.style.filter = 'none';
+          piece.style.transform = 'none';
+        });
+      }
+    });
+  }
+
+  if (reduced) {
+    window.addEventListener('DOMContentLoaded', () => {
+      settleAll();
+      snapStats();
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          if (el.classList.contains('magic-bento__cell')) {
+            el.setAttribute('data-state', 'in');
+          } else {
+            el.classList.add('is-settled');
+            el.style.opacity = '1';
+            el.style.filter = 'none';
+            el.style.transform = 'none';
+          }
+          io.unobserve(el);
+        });
+      },
+      { rootMargin: '150px 0px', threshold: 0.01 }
+    );
+
+    const observeAll = () => {
+      document.querySelectorAll('.magic-bento__cell, .reveal').forEach((el) => io.observe(el));
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      observeAll();
+      ensureMobileOpenSourceLink();
+      setTimeout(() => {
+        observeAll();
+        ensureMobileOpenSourceLink();
+      }, 600);
+      setTimeout(() => {
+        settleVisibleOrAbove();
+        snapStats();
+      }, 1200);
+    });
+  }
+
+  function ensureMobileOpenSourceLink() {
+    const list = document.querySelector('.bits-mobile-nav .sm-panel-list');
+    if (!list || list.querySelector('a[href="#open-source"]')) return;
+    const processLink = list.querySelector('a[href="#process"]');
+    const processItem = processLink ? processLink.closest('li') : null;
+    if (!processItem) return;
+    const li = document.createElement('li');
+    li.className = processItem.className;
+    const a = document.createElement('a');
+    a.className = processLink.className;
+    a.href = '#open-source';
+    a.setAttribute('aria-label', 'Open Source');
+    const span = document.createElement('span');
+    span.className = 'sm-panel-itemLabel';
+    span.textContent = 'Open Source';
+    a.appendChild(span);
+    a.addEventListener('click', () => {
+      const toggle = document.querySelector('.bits-mobile-nav .sm-toggle');
+      const wrap = document.querySelector('.bits-mobile-nav .staggered-menu-wrapper');
+      if (wrap?.hasAttribute('data-open') && toggle) toggle.click();
+    });
+    li.appendChild(a);
+    processItem.after(li);
+  }
+
+  function handleAnchorJump() {
+    requestAnimationFrame(() => {
+      settleVisibleOrAbove();
+      snapStats();
+      setTimeout(() => {
+        settleVisibleOrAbove();
+        snapStats();
+      }, 350);
+    });
+  }
+
+  window.addEventListener('hashchange', handleAnchorJump);
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (link) handleAnchorJump();
+  });
+  window.addEventListener('scroll', settleVisibleOrAbove, { passive: true });
+})();

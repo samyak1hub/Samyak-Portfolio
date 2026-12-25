@@ -1,0 +1,261 @@
+/* Responsive header, credential wrap, reduced-motion, and Open-Source section polish. */
+
+/* 1. Prevent mobile header / StaggeredMenu from occluding SD Samyak. brand */
+.nav .brand {
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+}
+.nav .back {
+  position: relative;
+  z-index: 30;
+  flex-shrink: 0;
+}
+@media (max-width: 1000px) {
+  .nav .brand {
+    font-size: 1.05rem !important;
+  }
+  .nav.bits-nav-ready .bits-mobile-nav {
+    position: relative;
+    z-index: 45;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 84px;
+    height: 48px;
+  }
+  .bits-mobile-nav .staggered-menu-wrapper:not([data-open]) {
+    pointer-events: none;
+    overflow: visible;
+  }
+  .bits-mobile-nav .staggered-menu-header {
+    position: relative !important;
+    z-index: 50 !important;
+    width: auto !important;
+    padding: 0 !important;
+    pointer-events: auto !important;
+    justify-content: flex-end;
+  }
+  .bits-mobile-nav .staggered-menu-panel,
+  .bits-mobile-nav .sm-prelayers {
+    left: auto !important;
+    right: 0 !important;
+    width: min(420px, 100vw) !important;
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1), opacity .25s ease, visibility .32s;
+  }
+  .bits-mobile-nav .staggered-menu-wrapper:not([data-open]) .staggered-menu-panel,
+  .bits-mobile-nav .staggered-menu-wrapper:not([data-open]) .sm-prelayers {
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateX(100%) !important;
+    opacity: 0 !important;
+  }
+  .bits-mobile-nav .staggered-menu-wrapper[data-open] .staggered-menu-panel,
+  .bits-mobile-nav .staggered-menu-wrapper[data-open] .sm-prelayers {
+    visibility: visible !important;
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+  }
+  .bits-mobile-nav .staggered-menu-wrapper[data-open] .sm-panel-itemLabel {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .bits-mobile-nav .sm-panel-item {
+    font-size: clamp(24px, 5.5vw, 38px) !important;
+    padding-right: 0.4em !important;
+  }
+  .bits-mobile-nav .sm-icon {
+    position: relative !important;
+    width: 14px !important;
+    height: 14px !important;
+    overflow: hidden;
+  }
+  .bits-mobile-nav .sm-icon-line:nth-child(1) {
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+  .bits-mobile-nav .sm-icon-line:nth-child(2) {
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+  }
+  .bits-mobile-nav .staggered-menu-wrapper[data-open] .sm-icon-line:nth-child(1) {
+    transform: translate(-50%, -50%) rotate(45deg) !important;
+  }
+  .bits-mobile-nav .staggered-menu-wrapper[data-open] .sm-icon-line:nth-child(2) {
+    transform: translate(-50%, -50%) rotate(-45deg) !important;
+  }
+  .bits-mobile-nav .sm-toggle-textWrap {
+    position: relative;
+    height: 1em !important;
+    width: auto !important;
+    min-width: 3.1em !important;
+    overflow: hidden !important;
+  }
+  .bits-mobile-nav .sm-toggle-textInner {
+    display: none !important;
+  }
+  .bits-mobile-nav .sm-toggle-textWrap::before {
+    content: "Menu";
+    display: block;
+    line-height: 1;
+    text-align: right;
+  }
+  .bits-mobile-nav .staggered-menu-wrapper[data-open] .sm-toggle-textWrap::before {
+    content: "Close";
+  }
+}
+@media (max-width: 480px) {
+  .nav .brand {
+    font-size: 0.95rem !important;
+  }
+  .nav .back {
+    font-size: 0.72rem;
+    padding: 6px 10px;
+  }
+}
+
+/* 2. Fix mid-word orphan wrap on credential 3D book covers (e.g. Google AI Essentials) */
+#credentials .record-title {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+  font-size: clamp(18px, 2.2vw, 29px);
+}
+
+/* 3. Scroll-reveal settlement and reduced-motion parity */
+.reveal.is-settled,
+.magic-bento[data-intro] .magic-bento__cell[data-state="in"] {
+  opacity: 1 !important;
+  filter: none !important;
+}
+.scroll-reveal-piece.is-settled,
+.scroll-reveal-word.is-settled {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .magic-bento[data-intro] .magic-bento__cell,
+  .reveal,
+  .scroll-reveal-piece,
+  .scroll-reveal-word,
+  .sky-tabpanel {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* 4. Dedicated Open-Source Contributions section (matches editorial studio theme) */
+#open-source .os-flagship {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 28px;
+  padding: clamp(24px, 3.5vw, 40px);
+  background: #fff;
+  border: 1px solid var(--studio-line, #d9dfe9);
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+#open-source .os-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#open-source .os-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #edf2ff;
+  color: #1f3fb0;
+  border: 1px solid #c7d6fa;
+}
+#open-source .os-flagship h3 {
+  font-size: clamp(1.8rem, 3vw, 2.75rem);
+  margin: 0 0 12px;
+  color: var(--studio-ink, #151924);
+}
+#open-source .os-list {
+  margin: 14px 0 18px;
+  padding-left: 18px;
+  color: var(--studio-muted, #515c70);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+#open-source .os-list li + li {
+  margin-top: 6px;
+}
+#open-source .os-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+#open-source .os-metric {
+  background: #f6f8fc;
+  border: 1px solid var(--studio-line, #d9dfe9);
+  border-radius: 10px;
+  padding: 14px;
+}
+#open-source .os-metric strong {
+  display: block;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 600;
+  color: #151924;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+#open-source .os-metric span {
+  display: block;
+  font-size: 0.78rem;
+  color: #515c70;
+  margin-top: 4px;
+}
+#open-source .os-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+#open-source .os-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid var(--studio-line, #d9dfe9);
+  border-radius: 12px;
+}
+#open-source .os-card small {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #244cc4;
+}
+#open-source .os-card h3 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+#open-source .os-card p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0;
+}
+#open-source .os-card a {
+  margin-top: auto;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+@media (max-width: 900px) {
+  #open-source .os-flagship {
+    grid-template-columns: 1fr;
+  }
+  #open-source .os-grid {
+    grid-template-columns: 1fr;
+  }
+}

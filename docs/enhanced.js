@@ -97,7 +97,7 @@
         window.addEventListener('pointercancel',endTouch,{passive:true});
       }
     }
-    const copyBtn=$('#copy-profile-email'), status=$('#copy-profile-status'), email='samyakdhawale355@gmail.com';
+    const copyBtn=$('#copy-profile-email'), status=$('#copy-profile-status'), email='founder@samyakdhawale.me';
     copyBtn?.addEventListener('click',async()=>{
       try { if(!navigator.clipboard?.writeText) throw Error('Clipboard unavailable');await navigator.clipboard.writeText(email);status.textContent='Email copied.'; }
       catch { status.textContent='Copy unavailable. Opening your email app.';location.href='mailto:'+email; }
