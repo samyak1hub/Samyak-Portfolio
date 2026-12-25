@@ -260,9 +260,14 @@
   }
 }
 
-/* 5. Prevent narrow-viewport horizontal overflow */
+/* 5. Prevent narrow-viewport horizontal overflow while preserving sticky positioning */
+html,
+body,
 main,
-#work {
+#work,
+#about,
+#credentials,
+#contact {
   overflow-x: clip;
 }
 
