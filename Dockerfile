@@ -3,6 +3,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd -m portfolio && mkdir /data && chown portfolio /data
 COPY app.py portfolio_assistant.py security_controls.py ./
+COPY docs docs
 COPY public public
 COPY private private
 USER portfolio

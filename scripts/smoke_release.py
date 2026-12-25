@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 from portfolio_assistant import answer_question
 
 PUBLIC = ROOT / "public"
+DOCS = ROOT / "docs"
 ASSET_SUFFIXES = {".html", ".css", ".js", ".json", ".webp", ".pdf", ".svg", ".xml", ".txt"}
 PUBLIC_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -81,9 +82,10 @@ class ReleaseSmoke:
 
     def check_asset(self, file):
         path = "/" + file.name
+        expected = DOCS / file.name if (DOCS / file.name).is_file() else file
         status, headers, body = self.request(path)
         require(status == 200, f"{path}: HTTP {status}")
-        require(body == file.read_bytes(), f"{path}: bytes differ from release checkout")
+        require(body == expected.read_bytes(), f"{path}: bytes differ from release checkout")
         self.check_headers(path, headers)
         cache = headers.get("Cache-Control", "")
         if file.name == "resume.pdf":
@@ -101,7 +103,7 @@ class ReleaseSmoke:
             list(pool.map(self.check_asset, files))
 
         status, headers, body = self.request("/")
-        require(status == 200 and body == (PUBLIC / "index.html").read_bytes(), "homepage mismatch")
+        require(status == 200 and body == (DOCS / "index.html").read_bytes(), "homepage mismatch")
         self.check_headers("/", headers)
         etag = headers.get("ETag")
         require(bool(etag), "homepage missing ETag")

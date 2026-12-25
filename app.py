@@ -61,7 +61,7 @@ async def protect(request, call_next):
   elif path in TRACKED_PAGES or (not path.startswith('/api/') and path not in ('/admin','/admin.html') and path.endswith(('.js','.css','.json','.webp','.svg','.txt','.xml'))):
    response.headers['Cache-Control']='no-cache'
  # Only reviewed local page scripts are allowed inline. Error responses have no hashes.
- security_headers(response,admin=admin,script_hashes=PAGE_HASHES.get(normalized,()) if response.status_code==304 or response.headers.get('content-type','').startswith('text/html') else ())
+ security_headers(response,admin=admin,script_hashes=PAGE_HASHES.get(normalized,()) if response.status_code==304 or response.headers.get('content-type','').startswith('text/html') else (),same_origin_frame=(normalized=='/dragon.html'))
  if request.method=='GET' and response.status_code==200 and request.url.path in TRACKED_PAGES and request.headers.get('dnt')!='1' and request.headers.get('sec-gpc')!='1':
   await run_in_threadpool(record_view,request.url.path)
  return response
@@ -150,4 +150,15 @@ def analytics(_=Depends(require_admin)):
 def admin(_=Depends(require_admin)):
  from fastapi.responses import FileResponse
  return FileResponse(ROOT/'private'/'admin.html',headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex'})
-app.mount('/', StaticFiles(directory=ROOT/'public',html=True),name='site')
+class DualStaticFiles(StaticFiles):
+ def lookup_path(self,path:str):
+  full_path,stat_result=super().lookup_path(path)
+  if stat_result is not None:
+   return full_path,stat_result
+  public_root=(ROOT/'public').resolve()
+  fallback=(public_root/path.lstrip('/')).resolve()
+  if fallback.is_relative_to(public_root) and fallback.is_file():
+   return str(fallback),fallback.stat()
+  return full_path,stat_result
+
+app.mount('/', DualStaticFiles(directory=ROOT/'docs',html=True),name='site')

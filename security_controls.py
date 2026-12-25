@@ -73,23 +73,28 @@ def script_hashes(path):
 
 def load_page_script_hashes(root: Path):
     hashes = {'/' + page.name: script_hashes(page) for page in (root / 'public').glob('*.html')}
+    for page in (root / 'docs').glob('*.html'):
+        hashes['/' + page.name] = script_hashes(page)
     hashes['/'] = hashes['/index.html']
     hashes['/admin'] = hashes['/admin.html'] = script_hashes(root / 'private' / 'admin.html')
     return hashes
 
 
-def security_headers(response, *, admin=False, script_hashes=()):
+def security_headers(response, *, admin=False, script_hashes=(), same_origin_frame=False):
     if admin:
         response.headers['Cache-Control'] = 'no-store'
         response.headers['X-Robots-Tag'] = 'noindex'
     response.headers['X-Content-Type-Options'] = 'nosniff'
-    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN' if same_origin_frame else 'DENY'
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
     response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
     allowed = ' '.join(("'self'", *script_hashes))
+    ancestors = "'self'" if same_origin_frame else "'none'"
     response.headers['Content-Security-Policy'] = (
         f"default-src 'self'; script-src {allowed}; script-src-attr 'none'; "
-        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
-        "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; "
+        f"object-src 'none'; base-uri 'self'; frame-ancestors {ancestors}; form-action 'self'"
     )
     return response
