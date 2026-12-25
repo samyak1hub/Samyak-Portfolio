@@ -138,3 +138,6 @@ Preview locally with `python -m uvicorn app:app --port 8000`, then visit
 `http://127.0.0.1:8000/`. The full unit suite and `scripts/browser_smoke.py`
 are the regression checks; the latter includes desktop and mobile hero
 checks. No deployment is required for review.
+## Interactive portfolio on GitHub Pages
+
+The `docs/` directory contains the full interactive portfolio, including local animation assets, the HD caravan footer, and the cinematic journal interlude. GitHub Pages can publish it directly from `main` / `/docs` without a build step. The original FastAPI application and its case-study pages remain in `public/` and are still deployed separately on Render.
