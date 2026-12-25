@@ -155,4 +155,53 @@
     if (link) handleAnchorJump();
   });
   window.addEventListener('scroll', settleVisibleOrAbove, { passive: true });
+
+  /* Interactive Vertical Slice Accordion + deterministic #work carousel controls */
+  window.addEventListener('DOMContentLoaded', () => {
+    const slices = Array.from(document.querySelectorAll('#slice-showcase .slice-card'));
+    if (slices.length) {
+      const activate = (card) => {
+        slices.forEach((c) => c.classList.toggle('is-active', c === card));
+      };
+      slices.forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+          if (matchMedia('(hover: hover)').matches) activate(card);
+        });
+        card.addEventListener('focus', () => activate(card));
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          activate(card);
+        });
+      });
+    }
+
+    const slideHost = document.getElementById('slides');
+    const slideCards = slideHost ? Array.from(slideHost.querySelectorAll('.project')) : [];
+    const slideDots = Array.from(document.querySelectorAll('.slide-dots button'));
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    if (slideHost && slideCards.length) {
+      let currentIdx = 0;
+      const goSlide = (idx) => {
+        currentIdx = Math.max(0, Math.min(slideCards.length - 1, idx));
+        const targetLeft = slideCards[currentIdx].offsetLeft - slideHost.offsetLeft;
+        slideHost.scrollTo({ left: targetLeft, behavior: reduced ? 'instant' : 'smooth' });
+        slideDots.forEach((d, j) => d.setAttribute('aria-current', j === currentIdx ? 'true' : 'false'));
+      };
+      prevBtn?.addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        goSlide(currentIdx - 1);
+      }, true);
+      nextBtn?.addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        goSlide(currentIdx + 1);
+      }, true);
+      slideDots.forEach((dot, i) => {
+        dot.addEventListener('click', (e) => {
+          e.stopImmediatePropagation();
+          goSlide(i);
+        }, true);
+      });
+    }
+  });
 })();

@@ -259,3 +259,195 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 5. Prevent narrow-viewport horizontal overflow */
+main,
+#work {
+  overflow-x: clip;
+}
+
+/* 6. Interactive Vertical Slice Accordion (kargo-studio inspired) */
+.slice-accordion {
+  display: flex;
+  gap: 12px;
+  height: 440px;
+  margin-bottom: 28px;
+}
+.slice-card {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 76px;
+  border-radius: 14px;
+  border: 1px solid var(--studio-line, #d9dfe9);
+  background: #141925;
+  color: #fff;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: flex-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+.slice-card.is-active {
+  flex: 3.6 1 0%;
+  border-color: #244cc4;
+  cursor: default;
+}
+.slice-card:focus-visible {
+  outline: 2px solid #244cc4;
+  outline-offset: 3px;
+}
+.slice-media {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.42;
+  transform: scale(1.04);
+  transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slice-media-code {
+  background:
+    radial-gradient(circle at 75% 25%, rgba(36, 76, 196, 0.45), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 24px),
+    linear-gradient(145deg, #121826, #1b2438);
+}
+.slice-card.is-active .slice-media {
+  opacity: 0.58;
+  transform: scale(1);
+}
+.slice-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 21, 34, 0.2) 0%, rgba(16, 21, 34, 0.72) 48%, rgba(13, 17, 28, 0.96) 100%);
+  pointer-events: none;
+}
+.slice-rail {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 20px 10px;
+  transition: opacity 0.22s ease;
+}
+.slice-rail span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #93b0ff;
+}
+.slice-rail strong {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f4f7ff;
+  white-space: nowrap;
+}
+.slice-card.is-active .slice-rail {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.slice-body {
+  position: relative;
+  z-index: 2;
+  padding: 26px 28px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.3s ease 0.1s, transform 0.35s ease 0.1s;
+}
+.slice-card.is-active .slice-body {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.slice-card:not(.is-active) .slice-body {
+  position: absolute;
+  inset: auto 0 0 0;
+}
+.slice-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9bb6ff;
+  margin-bottom: 10px;
+}
+.slice-body h3 {
+  font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+  margin: 0 0 8px;
+  color: #fff !important;
+}
+.slice-body p {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: #d6deef !important;
+  max-width: 48ch;
+  margin: 0 0 14px;
+}
+.slice-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+  color: #c2cde3;
+}
+.slice-kpis b {
+  color: #fff;
+  font-weight: 600;
+}
+.slice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.slice-actions .button.ghost {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+@media (max-width: 860px) {
+  .slice-accordion {
+    flex-direction: column;
+    height: auto;
+  }
+  .slice-card,
+  .slice-card.is-active {
+    flex: none;
+    min-width: 0;
+    min-height: 82px;
+  }
+  .slice-rail {
+    flex-direction: row;
+    height: auto;
+    padding: 18px 20px;
+    gap: 12px;
+    justify-content: flex-start;
+  }
+  .slice-rail strong {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  .slice-card.is-active .slice-body {
+    padding: 22px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slice-card,
+  .slice-media,
+  .slice-rail,
+  .slice-body {
+    transition: none !important;
+  }
+}
