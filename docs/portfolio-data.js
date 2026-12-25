@@ -8,7 +8,7 @@ window.projectInventory = [
     description: "A Nagpur urban digital twin that combines geospatial visualization, SUMO simulation and five-minute road congestion forecasting. Forecasts are simulation-trained; real-world accuracy has not been established.",
     tags: ["React", "TypeScript", "FastAPI", "MapLibre", "SUMO", "scikit-learn"],
     repository: "https://github.com/samyak1hub/UrbanTwinAI",
-    demo: "https://urbantwinai.onrender.com",
+    demo: "https://urbantwinai.samyakdhawale.me",
     category: "AI / ML",
     status: "Research prototype",
     relationship: "Owned project",
