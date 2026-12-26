@@ -280,13 +280,13 @@
   }
 }
 
-/* SpaceEdu-inspired Featured Case Study switcher (full-bleed pinned scroll track, zero legacy bleed) */
+/* SpaceEdu original layout + smooth planet glide transition (#work) */
 main > section#work,
 #work {
   position: relative !important;
   width: 100% !important;
   max-width: none !important;
-  height: 280vh !important;
+  height: auto !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -298,10 +298,9 @@ main > section#work,
   display: none !important;
 }
 #work #space-showcase {
-  position: sticky !important;
-  top: 0 !important;
+  position: relative !important;
   width: 100% !important;
-  height: 100svh !important;
+  height: clamp(620px, 94svh, 880px) !important;
   min-height: 580px !important;
   border-radius: 0 !important;
   overflow: hidden !important;
@@ -313,7 +312,6 @@ main > section#work,
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: clamp(78px, 11vh, 116px) 24px clamp(44px, 7vh, 72px) !important;
   font-family: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
 }
 #work .space-sky {
@@ -327,16 +325,13 @@ main > section#work,
   position: absolute !important;
   inset: 0 !important;
   opacity: 0 !important;
-  transform: translate3d(5%, 0, 0) scale(1.06) !important;
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transform: scale(1.04) !important;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) !important;
   will-change: opacity, transform !important;
-}
-#work .space-sky-layer.is-past {
-  transform: translate3d(-5%, 0, 0) scale(1.06) !important;
 }
 #work .space-sky-layer.is-active {
   opacity: 1 !important;
-  transform: translate3d(0, 0, 0) scale(1) !important;
+  transform: scale(1) !important;
 }
 #work .space-sky-layer img {
   position: absolute !important;
@@ -346,12 +341,6 @@ main > section#work,
   object-fit: cover !important;
   display: block !important;
   filter: none !important;
-  transform: scale(1.02) !important;
-  animation: spaceSkyDrift 24s ease-in-out infinite alternate !important;
-}
-@keyframes spaceSkyDrift {
-  from { transform: scale(1.02) translate3d(0, 0, 0); }
-  to { transform: scale(1.06) translate3d(-0.8%, -0.5%, 0); }
 }
 #work .space-sky::after {
   content: "" !important;
@@ -359,38 +348,144 @@ main > section#work,
   inset: 0 !important;
   pointer-events: none !important;
   background:
-    radial-gradient(ellipse 68% 60% at 50% 45%, rgba(4, 16, 31, 0.14) 0%, rgba(4, 16, 31, 0.56) 82%),
-    linear-gradient(180deg, rgba(4, 16, 31, 0.48) 0%, rgba(4, 16, 31, 0.08) 45%, rgba(4, 16, 31, 0.62) 100%) !important;
+    radial-gradient(ellipse 70% 56% at 50% 42%, rgba(4, 16, 31, 0.14) 0%, rgba(4, 16, 31, 0.48) 82%),
+    linear-gradient(180deg, rgba(4, 16, 31, 0.44) 0%, rgba(4, 16, 31, 0.06) 44%, rgba(4, 16, 31, 0.58) 100%) !important;
 }
+/* Real transparent SpaceEdu planets cropped off left/right edges, physically glide on switch */
+#work .space-planets {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+}
+#work .space-planet-node {
+  position: absolute !important;
+  top: 66% !important;
+  width: 210px !important;
+  height: 210px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  transform-origin: center center !important;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease !important;
+  will-change: transform, opacity !important;
+}
+#work .space-planet-node img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+}
+#work .space-planet-node[data-slot="center"] {
+  left: 50% !important;
+  transform: translate(-50%, -50%) scale(1.45) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+#work .space-planet-node[data-slot="left"] {
+  left: 0 !important;
+  transform: translate(-50%, -50%) scale(1) !important;
+  opacity: 1 !important;
+  z-index: 3 !important;
+}
+#work .space-planet-node[data-slot="left"]:hover {
+  transform: translate(-50%, -50%) scale(1.06) !important;
+}
+#work .space-planet-node[data-slot="right"] {
+  left: 100% !important;
+  transform: translate(-50%, -50%) scale(1) !important;
+  opacity: 1 !important;
+  z-index: 3 !important;
+}
+#work .space-planet-node[data-slot="right"]:hover {
+  transform: translate(-50%, -50%) scale(1.06) !important;
+}
+#work .space-planet-node:focus-visible,
+#work .space-label:focus-visible,
+#work .space-btn-main:focus-visible,
+#work .space-btn-sub:focus-visible,
+#work .space-progress-dots button:focus-visible {
+  outline: 2px solid #79dce8 !important;
+  outline-offset: 5px !important;
+}
+#work #space-showcase .space-label {
+  position: absolute !important;
+  top: 66% !important;
+  transform: translateY(-50%) !important;
+  z-index: 4 !important;
+  background: none !important;
+  border: 0 !important;
+  padding: 6px 8px !important;
+  cursor: pointer !important;
+  font-family: 'Prata', Georgia, serif !important;
+  font-size: 0.96rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.24em !important;
+  text-transform: uppercase !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  transition: color 0.2s ease, opacity 0.24s ease !important;
+}
+#work #space-showcase .space-label:hover {
+  color: #79dce8 !important;
+}
+#work #space-showcase .space-label.is-fading {
+  opacity: 0 !important;
+}
+#work #space-showcase .space-label-l { left: 130px !important; }
+#work #space-showcase .space-label-r { right: 130px !important; }
+
+/* Foreground SpaceEdu typography & controls */
 #work .space-stage-ui {
   position: relative !important;
-  z-index: 2 !important;
+  z-index: 4 !important;
   width: 100% !important;
-  text-align: center !important;
+  height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 84px 24px 92px !important;
+  pointer-events: none !important;
+}
+#work .space-copy-inner {
+  width: 100% !important;
+  max-width: 960px !important;
+  transition: opacity 0.24s ease !important;
+}
+#work .space-copy-inner.is-fading {
+  opacity: 0 !important;
 }
 #work #space-showcase .space-eyebrow {
   margin: 0 !important;
   font-family: 'Hanken Grotesk', system-ui, sans-serif !important;
-  font-size: clamp(0.8rem, 1.35vw, 1.05rem) !important;
+  font-size: clamp(0.8rem, 1.4vw, 1.15rem) !important;
   font-weight: 500 !important;
-  letter-spacing: 0.24em !important;
-  text-indent: 0.24em !important;
+  letter-spacing: 0.26em !important;
+  text-indent: 0.26em !important;
   text-transform: uppercase !important;
-  color: rgba(255, 255, 255, 0.90) !important;
+  color: #ffffff !important;
 }
 #work #space-showcase .space-title {
   margin: 18px 0 0 !important;
   font-family: 'Prata', Georgia, serif !important;
   font-weight: 400 !important;
-  font-size: clamp(2.8rem, 6.8vw, 6.2rem) !important;
+  font-size: clamp(2.35rem, 5.8vw, 5.2rem) !important;
   line-height: 1.02 !important;
   letter-spacing: 0.03em !important;
   text-indent: 0.03em !important;
   color: #ffffff !important;
-  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.52) !important;
+  white-space: nowrap !important;
+  text-shadow: 0 10px 36px rgba(0, 0, 0, 0.45) !important;
 }
 #work #space-showcase .space-rule {
   margin-top: 22px !important;
@@ -399,59 +494,51 @@ main > section#work,
 }
 #work #space-showcase .space-rule span {
   display: inline-block !important;
-  width: 104px !important;
+  width: 100px !important;
   height: 100% !important;
   border-radius: 999px !important;
   background: #79dce8 !important;
-  box-shadow: 0 0 18px rgba(121, 220, 232, 0.72) !important;
+  box-shadow: 0 0 16px rgba(121, 220, 232, 0.65) !important;
 }
 #work #space-showcase .space-lede {
   margin: 22px auto 0 !important;
-  max-width: 640px !important;
+  max-width: 560px !important;
   font-family: 'Hanken Grotesk', system-ui, sans-serif !important;
-  font-size: clamp(1rem, 1.45vw, 1.16rem) !important;
+  font-size: clamp(0.96rem, 1.4vw, 1.12rem) !important;
   line-height: 1.62 !important;
   color: rgba(255, 255, 255, 0.94) !important;
+  text-wrap: balance !important;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45) !important;
 }
 #work #space-showcase .space-kpis {
-  margin-top: 22px !important;
+  margin-top: 18px !important;
   display: flex !important;
   flex-wrap: wrap !important;
   justify-content: center !important;
-  gap: 10px !important;
+  gap: 8px !important;
 }
 #work #space-showcase .space-kpis span {
-  padding: 7px 15px !important;
+  padding: 6px 14px !important;
   border-radius: 999px !important;
-  font-size: 0.84rem !important;
+  font-size: 0.82rem !important;
   letter-spacing: 0.02em !important;
-  color: rgba(255, 255, 255, 0.90) !important;
-  background: rgba(9, 21, 42, 0.62) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(9, 21, 42, 0.56) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
   backdrop-filter: blur(8px) !important;
 }
 #work #space-showcase .space-kpis b {
   color: #79dce8 !important;
   font-weight: 600 !important;
 }
-#work #space-showcase .space-cta-row {
-  position: relative !important;
-  width: 100vw !important;
-  margin: 54px 0 0 !important;
-  min-height: 196px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 24px !important;
-}
 #work #space-showcase .space-cta-buttons {
-  position: relative !important;
-  z-index: 3 !important;
+  margin-top: 44px !important;
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 14px !important;
+  gap: 12px !important;
+  pointer-events: auto !important;
 }
 #work #space-showcase .space-btn-main {
   display: inline-flex !important;
@@ -462,7 +549,7 @@ main > section#work,
   padding: 0 30px !important;
   border-radius: 999px !important;
   font-family: 'Hanken Grotesk', system-ui, sans-serif !important;
-  font-size: 0.98rem !important;
+  font-size: 0.95rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
@@ -470,10 +557,10 @@ main > section#work,
   color: #071227 !important;
   background: linear-gradient(180deg, #ffffff 0%, #d6e8f8 8%, #d9ecfe 72%, #ffffff 100%) !important;
   box-shadow:
-    0 10px 22px -8px rgba(255, 255, 255, 0.52),
-    0 0 28px rgba(121, 220, 232, 0.28),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.94) !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    0 10px 24px -8px rgba(255, 255, 255, 0.55),
+    0 0 26px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.92) !important;
+  transition: transform 0.2s ease !important;
 }
 #work #space-showcase .space-btn-main:hover {
   transform: translateY(-2px) !important;
@@ -494,8 +581,8 @@ main > section#work,
   text-transform: uppercase !important;
   text-decoration: none !important;
   color: #ffffff !important;
-  background: rgba(9, 21, 42, 0.62) !important;
-  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  background: rgba(9, 21, 42, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
   backdrop-filter: blur(10px) !important;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease !important;
 }
@@ -509,112 +596,29 @@ main > section#work,
 #work #space-showcase .space-btn-sub[hidden] {
   display: none !important;
 }
-#work #space-showcase .space-orb {
+#work #space-showcase .space-controls {
   position: absolute !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  width: 210px !important;
-  height: 210px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  overflow: visible !important;
-  cursor: pointer !important;
-  z-index: 2 !important;
-  box-shadow: none !important;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-#work #space-showcase .space-orb:hover {
-  transform: translateY(-50%) scale(1.055) !important;
-  box-shadow: none !important;
-}
-#work #space-showcase .space-orb:focus-visible,
-#work #space-showcase .space-label:focus-visible,
-#work #space-showcase .space-btn-main:focus-visible,
-#work #space-showcase .space-btn-sub:focus-visible {
-  outline: 2px solid #79dce8 !important;
-  outline-offset: 4px !important;
-}
-#work #space-showcase .space-orb-l { left: -98px !important; }
-#work #space-showcase .space-orb-r { right: -98px !important; }
-#work #space-showcase .space-orb img {
-  display: none !important;
-  width: 100% !important;
-  height: auto !important;
-  object-fit: contain !important;
-  filter: none !important;
-}
-#work #space-showcase .space-orb img.is-shown {
-  display: block !important;
-}
-#work #space-showcase .space-label {
-  position: absolute !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  padding: 6px 8px !important;
-  border: 0 !important;
-  background: none !important;
-  cursor: pointer !important;
-  font-family: 'Prata', Georgia, serif !important;
-  font-size: 1rem !important;
-  letter-spacing: 0.24em !important;
-  text-transform: uppercase !important;
-  color: #ffffff !important;
-  white-space: nowrap !important;
-  z-index: 3 !important;
-  transition: color 0.2s ease !important;
-}
-#work #space-showcase .space-label:hover {
-  color: #79dce8 !important;
-}
-#work #space-showcase .space-label-l { left: 126px !important; }
-#work #space-showcase .space-label-r { right: 126px !important; }
-#work #space-showcase .space-hint {
-  margin: 26px 0 0 !important;
-  font-family: 'Hanken Grotesk', system-ui, sans-serif !important;
-  font-size: 0.74rem !important;
-  letter-spacing: 0.16em !important;
-  text-transform: uppercase !important;
-  color: rgba(255, 255, 255, 0.68) !important;
-}
-#work #space-showcase .space-progress {
-  margin-top: 16px !important;
+  bottom: 24px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  gap: 10px !important;
-}
-#work #space-showcase .space-progress-track {
-  width: min(260px, 70vw) !important;
-  height: 3px !important;
-  border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.18) !important;
-  overflow: hidden !important;
-}
-#work #space-showcase .space-progress-track span {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 999px !important;
-  background: linear-gradient(90deg, #79dce8, #ffffff) !important;
-  box-shadow: 0 0 12px rgba(121, 220, 232, 0.8) !important;
-  transform-origin: left center !important;
-  transform: scaleX(var(--space-p, 0.08)) !important;
-  transition: transform 0.08s linear !important;
+  gap: 8px !important;
+  pointer-events: auto !important;
 }
 #work #space-showcase .space-progress-dots {
   display: flex !important;
-  gap: 14px !important;
+  gap: 10px !important;
 }
 #work #space-showcase .space-progress-dots button {
-  padding: 4px 10px !important;
+  padding: 5px 14px !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  background: rgba(9, 21, 42, 0.55) !important;
-  color: rgba(255, 255, 255, 0.66) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: rgba(9, 21, 42, 0.60) !important;
+  color: rgba(255, 255, 255, 0.72) !important;
   font-family: 'Hanken Grotesk', system-ui, sans-serif !important;
-  font-size: 0.72rem !important;
+  font-size: 0.74rem !important;
   font-weight: 600 !important;
   letter-spacing: 0.1em !important;
   cursor: pointer !important;
@@ -625,117 +629,39 @@ main > section#work,
   border-color: #79dce8 !important;
   color: #071227 !important;
 }
-@keyframes spaceSlideInNext {
-  from { opacity: 0; transform: translate3d(46px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+#work #space-showcase .space-hint {
+  margin: 0 !important;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.60) !important;
+  white-space: nowrap !important;
 }
-@keyframes spaceSlideInPrev {
-  from { opacity: 0; transform: translate3d(-46px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+@media (max-width: 1020px) {
+  #work .space-planet-node { width: 142px !important; height: 142px !important; top: 73% !important; }
+  #work #space-showcase .space-label { top: 73% !important; font-size: 0.8rem !important; letter-spacing: 0.18em !important; }
+  #work #space-showcase .space-label-l { left: 86px !important; }
+  #work #space-showcase .space-label-r { right: 86px !important; }
 }
-@keyframes spaceOrbSlideL {
-  from { opacity: 0.25; transform: translate3d(-34px, -50%, 0) scale(0.84) rotate(-14deg); }
-  to { opacity: 1; transform: translate3d(0, -50%, 0) scale(1) rotate(0deg); }
-}
-@keyframes spaceOrbSlideR {
-  from { opacity: 0.25; transform: translate3d(34px, -50%, 0) scale(0.84) rotate(14deg); }
-  to { opacity: 1; transform: translate3d(0, -50%, 0) scale(1) rotate(0deg); }
-}
-#work #space-showcase.is-anim-next .space-eyebrow,
-#work #space-showcase.is-anim-next .space-title,
-#work #space-showcase.is-anim-next .space-lede,
-#work #space-showcase.is-anim-next .space-kpis {
-  animation: spaceSlideInNext 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-#work #space-showcase.is-anim-prev .space-eyebrow,
-#work #space-showcase.is-anim-prev .space-title,
-#work #space-showcase.is-anim-prev .space-lede,
-#work #space-showcase.is-anim-prev .space-kpis {
-  animation: spaceSlideInPrev 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-#work #space-showcase.is-anim-next .space-title,
-#work #space-showcase.is-anim-prev .space-title { animation-delay: 0.04s !important; }
-#work #space-showcase.is-anim-next .space-lede,
-#work #space-showcase.is-anim-prev .space-lede { animation-delay: 0.08s !important; }
-#work #space-showcase.is-anim-next .space-kpis,
-#work #space-showcase.is-anim-prev .space-kpis { animation-delay: 0.12s !important; }
-#work #space-showcase.is-anim-next .space-orb-l,
-#work #space-showcase.is-anim-prev .space-orb-l {
-  animation: spaceOrbSlideL 0.62s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-#work #space-showcase.is-anim-next .space-orb-r,
-#work #space-showcase.is-anim-prev .space-orb-r {
-  animation: spaceOrbSlideR 0.62s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-#work #space-showcase .space-orb {
-  margin-top: calc(var(--orb-drift, 0) * -28px) !important;
-}
-@media (max-width: 1120px) {
-  #work #space-showcase .space-orb { width: 136px !important; height: 136px !important; }
-  #work #space-showcase .space-orb-l { left: -66px !important; }
-  #work #space-showcase .space-orb-r { right: -66px !important; }
-  #work #space-showcase .space-cta-row { min-height: 140px !important; margin-top: 38px !important; }
-  #work #space-showcase .space-label {
-    top: calc(100% + 16px) !important;
-    transform: none !important;
-    font-size: 0.82rem !important;
-    letter-spacing: 0.18em !important;
-  }
-  #work #space-showcase .space-label-l { left: 28px !important; }
-  #work #space-showcase .space-label-r { right: 28px !important; }
-  #work #space-showcase .space-hint { margin-top: 56px !important; }
-}
-@media (max-width: 680px) {
-  main > section#work,
-  #work {
-    height: 230vh !important;
-  }
-  #work #space-showcase {
-    min-height: 520px !important;
-    padding: 68px 18px 34px !important;
-  }
-  #work #space-showcase .space-cta-row {
-    margin: 30px 0 0 !important;
-    min-height: auto !important;
-    padding: 0 18px 46px !important;
-  }
-  #work #space-showcase .space-orb {
-    width: 84px !important;
-    height: 84px !important;
-    top: auto !important;
-    bottom: -14px !important;
-    transform: none !important;
-  }
-  #work #space-showcase .space-orb:hover { transform: scale(1.05) !important; }
-  #work #space-showcase .space-orb-l { left: -38px !important; }
-  #work #space-showcase .space-orb-r { right: -38px !important; }
-  #work #space-showcase .space-label {
-    top: auto !important;
-    bottom: 6px !important;
-    font-size: 0.72rem !important;
-    letter-spacing: 0.16em !important;
-  }
-  #work #space-showcase .space-label-l { left: 56px !important; }
-  #work #space-showcase .space-label-r { right: 56px !important; }
-  #work #space-showcase .space-btn-main { min-width: 170px !important; height: 52px !important; font-size: 0.86rem !important; }
+@media (max-width: 620px) {
+  #work #space-showcase { height: 640px !important; }
+  #work #space-showcase .space-title { white-space: normal !important; font-size: clamp(2.1rem, 10vw, 3.1rem) !important; }
+  #work .space-planet-node { width: 98px !important; height: 98px !important; top: 78% !important; }
+  #work #space-showcase .space-label { top: calc(78% + 60px) !important; transform: none !important; font-size: 0.72rem !important; letter-spacing: 0.16em !important; }
+  #work #space-showcase .space-label-l { left: 16px !important; }
+  #work #space-showcase .space-label-r { right: 16px !important; }
+  #work #space-showcase .space-cta-buttons { margin-top: 28px !important; }
+  #work #space-showcase .space-btn-main { min-width: 168px !important; height: 52px !important; font-size: 0.86rem !important; }
   #work #space-showcase .space-btn-sub { height: 46px !important; font-size: 0.78rem !important; }
-  #work #space-showcase .space-hint { margin-top: 24px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  main > section#work,
-  #work { height: auto !important; }
-  #work #space-showcase { position: relative !important; height: auto !important; }
-  #work #space-showcase .space-sky-layer img { animation: none !important; }
-  #work #space-showcase .space-eyebrow,
-  #work #space-showcase .space-title,
-  #work #space-showcase .space-lede,
-  #work #space-showcase .space-kpis,
-  #work #space-showcase .space-orb { animation: none !important; }
-  #work #space-showcase .space-sky-layer,
-  #work #space-showcase .space-orb,
+  #work .space-planet-node,
+  #work .space-sky-layer,
+  #work .space-copy-inner,
+  #work #space-showcase .space-label,
   #work #space-showcase .space-btn-main,
-  #work #space-showcase .space-btn-sub,
-  #work #space-showcase .space-label { transition: none !important; }
+  #work #space-showcase .space-btn-sub { transition: none !important; }
 }
 
 /* 9. Editorial Skills (heatbureau.com), Oversized Roadmap (wairk.fr), Slice Scrim (kargo-studio.com), Balanced GitHub Pills */

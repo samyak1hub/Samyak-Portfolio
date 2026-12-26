@@ -270,39 +270,36 @@
       });
     });
 
-    // SpaceEdu-style Featured Case Study switcher (#work #space-showcase)
+    // SpaceEdu original planet layout + smooth physical glide switcher (#work)
     const spaceRoot = document.getElementById('space-showcase');
     if (spaceRoot) {
       const ORDER = ['urban', 'stock', 'haqbol'];
       const ITEMS = {
         urban: {
-          idx: '01 / 03',
-          eyebrow: 'CASE STUDY 01 · GEOSPATIAL & ML',
+          eyebrow: '01 · GEOSPATIAL & ML',
           name: 'URBANTWIN AI',
           short: 'URBANTWIN',
-          lede: '3D Nagpur digital twin uniting OpenStreetMap footprints, SUMO traffic replay, and 5-minute congestion forecasting.',
+          lede: 'A 3D Nagpur digital twin uniting OpenStreetMap geometry, SUMO traffic replay, and 5-minute congestion forecasting.',
           kpis: [['2,789', 'footprints'], ['56', 'features'], ['83.86%', 'test acc']],
           main: { text: 'LIVE DEMO', href: 'https://urbantwinai.samyakdhawale.me' },
           sub: { text: 'GITHUB', href: 'https://github.com/samyak1hub/UrbanTwinAI' },
           study: { text: 'CASE STUDY', href: 'https://samyak-portfolio.onrender.com/urbantwin.html' }
         },
         stock: {
-          idx: '02 / 03',
-          eyebrow: 'CASE STUDY 02 · FINANCIAL RESEARCH',
-          name: 'STOCKPREDICT AI',
+          eyebrow: '02 · FINANCIAL RESEARCH',
+          name: 'STOCKPREDICT',
           short: 'STOCKPREDICT',
-          lede: 'Streamlit research dashboard combining historical market charts, experimental LSTM forecasts, news sentiment, and portfolio tracking.',
+          lede: 'A Streamlit research dashboard pairing historical market charts with LSTM forecasts, sentiment, and portfolio tracking.',
           kpis: [['15', 'modules'], ['6', 'LSTM models'], ['12', 'stocks']],
           main: { text: 'CASE STUDY', href: 'https://samyak-portfolio.onrender.com/stockpredict.html' },
           sub: null,
           study: null
         },
         haqbol: {
-          idx: '03 / 03',
-          eyebrow: 'CASE STUDY 03 · SOCIAL IMPACT',
+          eyebrow: '03 · SOCIAL IMPACT',
           name: 'HAQBOL',
           short: 'HAQBOL',
-          lede: 'Voice-first wage tracking prototype for daily-wage workers supporting Hindi, Marathi, and English with PDF reports.',
+          lede: 'A voice-first wage ledger for daily-wage workers in Hindi, Marathi, and English with instant PDF summaries.',
           kpis: [['3', 'languages'], ['Voice + text', 'input'], ['PDF', 'reports']],
           main: { text: 'GITHUB', href: 'https://github.com/samyak1hub/HaqBol' },
           sub: null,
@@ -310,6 +307,12 @@
         }
       };
 
+      const nodes = Array.from(spaceRoot.querySelectorAll('.space-planet-node'));
+      const layers = Array.from(spaceRoot.querySelectorAll('.space-sky-layer'));
+      const stepBtns = Array.from(spaceRoot.querySelectorAll('.space-progress-dots button'));
+      const copyInner = document.getElementById('space-copy-inner');
+      const labelL = document.getElementById('space-label-l');
+      const labelR = document.getElementById('space-label-r');
       const eyebrowEl = document.getElementById('space-eyebrow');
       const titleEl = document.getElementById('space-title');
       const ledeEl = document.getElementById('space-lede');
@@ -317,15 +320,7 @@
       const mainCta = document.getElementById('space-main-cta');
       const subCta = document.getElementById('space-sub-cta');
       const studyCta = document.getElementById('space-study-cta');
-      const hintEl = document.getElementById('space-hint');
-      const orbL = spaceRoot.querySelector('.space-orb-l');
-      const orbR = spaceRoot.querySelector('.space-orb-r');
-      const labelL = document.getElementById('space-label-l');
-      const labelR = document.getElementById('space-label-r');
-      const layers = Array.from(spaceRoot.querySelectorAll('.space-sky-layer'));
-      const stepBtns = Array.from(spaceRoot.querySelectorAll('.space-progress-dots button'));
-      const workSection = document.getElementById('work');
-      let current = 'urban';
+      let activeIdx = 0;
 
       const setLink = (el, cfg) => {
         if (!el) return;
@@ -338,116 +333,95 @@
         }
       };
 
-      const triggerSlideAnim = (dir) => {
-        if (reduced) return;
-        spaceRoot.classList.remove('is-anim-next', 'is-anim-prev');
-        void spaceRoot.offsetWidth;
-        spaceRoot.classList.add(dir >= 0 ? 'is-anim-next' : 'is-anim-prev');
-      };
+      const go = (nextIdx) => {
+        nextIdx = (nextIdx + ORDER.length) % ORDER.length;
+        if (nextIdx === activeIdx) return;
+        activeIdx = nextIdx;
+        const centerId = ORDER[activeIdx];
+        const rightId = ORDER[(activeIdx + 1) % ORDER.length];
+        const leftId = ORDER[(activeIdx + 2) % ORDER.length];
 
-      const showProject = (next, forceDir) => {
-        if (!ITEMS[next] || next === current) return;
-        const prevIdx = ORDER.indexOf(current);
-        const nextIdx = ORDER.indexOf(next);
-        const dir = typeof forceDir === 'number' ? forceDir : nextIdx - prevIdx;
-        current = next;
-        const item = ITEMS[next];
-        layers.forEach((layer) => {
-          const idx = ORDER.indexOf(layer.dataset.project);
-          layer.classList.toggle('is-active', layer.dataset.project === next);
-          layer.classList.toggle('is-past', idx < nextIdx);
+        nodes.forEach((node) => {
+          const id = node.dataset.project;
+          node.dataset.slot = id === centerId ? 'center' : id === rightId ? 'right' : 'left';
         });
-        if (eyebrowEl) eyebrowEl.textContent = item.eyebrow;
-        if (titleEl) titleEl.textContent = item.name;
-        if (ledeEl) ledeEl.textContent = item.lede;
-        if (hintEl) hintEl.textContent = `Scroll or click either orb to switch · ${item.idx}`;
-        if (kpisEl) {
-          kpisEl.replaceChildren();
-          item.kpis.forEach(([val, lbl]) => {
-            const span = document.createElement('span');
-            const b = document.createElement('b');
-            b.textContent = val;
-            span.append(b, ` ${lbl}`);
-            kpisEl.appendChild(span);
-          });
-        }
-        setLink(mainCta, item.main);
-        setLink(subCta, item.sub);
-        setLink(studyCta, item.study);
-        stepBtns.forEach((btn, i) => btn.setAttribute('aria-current', i === nextIdx ? 'true' : 'false'));
+        layers.forEach((layer) => layer.classList.toggle('is-active', layer.dataset.project === centerId));
+        stepBtns.forEach((b, i) => b.setAttribute('aria-current', i === activeIdx ? 'true' : 'false'));
 
-        const rest = ORDER.filter((id) => id !== next);
-        [[orbL, labelL, rest[0]], [orbR, labelR, rest[1]]].forEach(([orb, lbl, id]) => {
-          if (orb) {
-            orb.dataset.target = id;
-            orb.setAttribute('aria-label', `Show ${ITEMS[id].name}`);
-            orb.querySelectorAll('img').forEach((img) => {
-              img.classList.toggle('is-shown', img.dataset.project === id);
+        const applyCopy = () => {
+          const item = ITEMS[centerId];
+          if (eyebrowEl) eyebrowEl.textContent = item.eyebrow;
+          if (titleEl) titleEl.textContent = item.name;
+          if (ledeEl) ledeEl.textContent = item.lede;
+          if (kpisEl) {
+            kpisEl.replaceChildren();
+            item.kpis.forEach(([val, lbl]) => {
+              const span = document.createElement('span');
+              const b = document.createElement('b');
+              b.textContent = val;
+              span.append(b, ` ${lbl}`);
+              kpisEl.appendChild(span);
             });
           }
-          if (lbl) {
-            lbl.dataset.target = id;
-            lbl.textContent = ITEMS[id].short;
+          setLink(mainCta, item.main);
+          setLink(subCta, item.sub);
+          setLink(studyCta, item.study);
+          if (labelL) {
+            labelL.textContent = ITEMS[leftId].short;
+            labelL.dataset.idx = String(ORDER.indexOf(leftId));
           }
-        });
-        triggerSlideAnim(dir);
-      };
+          if (labelR) {
+            labelR.textContent = ITEMS[rightId].short;
+            labelR.dataset.idx = String(ORDER.indexOf(rightId));
+          }
+        };
 
-      const scrollToProject = (id) => {
-        const idx = ORDER.indexOf(id);
-        if (idx < 0) return;
-        showProject(id);
-        if (workSection && !reduced) {
-          const span = Math.max(0, workSection.offsetHeight - window.innerHeight);
-          if (span > 40) {
-            const stops = [0.06, 0.5, 0.94];
-            const top = workSection.getBoundingClientRect().top + window.scrollY + span * stops[idx];
-            window.scrollTo({ top, behavior: 'smooth' });
-          }
+        if (reduced) {
+          applyCopy();
+          return;
         }
+        if (copyInner) copyInner.classList.add('is-fading');
+        if (labelL) labelL.classList.add('is-fading');
+        if (labelR) labelR.classList.add('is-fading');
+        window.setTimeout(() => {
+          applyCopy();
+          if (copyInner) copyInner.classList.remove('is-fading');
+          if (labelL) labelL.classList.remove('is-fading');
+          if (labelR) labelR.classList.remove('is-fading');
+        }, 210);
       };
 
-      // Set initial targets without skipping DOM sync
-      orbL.dataset.target = 'stock';
-      labelL.dataset.target = 'stock';
-      orbR.dataset.target = 'haqbol';
-      labelR.dataset.target = 'haqbol';
+      if (labelL) labelL.dataset.idx = '2';
+      if (labelR) labelR.dataset.idx = '1';
 
-      [orbL, orbR, labelL, labelR].forEach((el) => {
-        if (!el) return;
-        el.addEventListener('click', () => scrollToProject(el.dataset.target));
+      nodes.forEach((node) => {
+        node.addEventListener('click', () => {
+          const idx = ORDER.indexOf(node.dataset.project);
+          if (idx !== -1 && idx !== activeIdx) go(idx);
+        });
+      });
+      [labelL, labelR].forEach((lbl) => {
+        if (lbl) lbl.addEventListener('click', () => go(Number(lbl.dataset.idx)));
       });
       stepBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.step);
-          if (ORDER[idx]) scrollToProject(ORDER[idx]);
-        });
+        btn.addEventListener('click', () => go(Number(btn.dataset.step)));
       });
-
-      // Scroll-driven planet switching & parallax drift
-      if (workSection && !reduced) {
-        let ticking = false;
-        const onWorkScroll = () => {
-          ticking = false;
-          const span = workSection.offsetHeight - window.innerHeight;
-          if (span <= 20) return;
-          const rect = workSection.getBoundingClientRect();
-          const p = Math.max(0, Math.min(1, -rect.top / span));
-          spaceRoot.style.setProperty('--space-p', p.toFixed(4));
-          spaceRoot.style.setProperty('--orb-drift', ((p - 0.5) * 2).toFixed(4));
-          const targetId = p < 0.33 ? ORDER[0] : p < 0.67 ? ORDER[1] : ORDER[2];
-          if (targetId !== current) showProject(targetId);
-        };
-        const queueScroll = () => {
-          if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(onWorkScroll);
-          }
-        };
-        window.addEventListener('scroll', queueScroll, { passive: true });
-        window.addEventListener('resize', queueScroll, { passive: true });
-        onWorkScroll();
-      }
+      spaceRoot.tabIndex = -1;
+      spaceRoot.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') go(activeIdx + 1);
+        if (e.key === 'ArrowLeft') go(activeIdx - 1);
+      });
+      // Touch swipe support on mobile
+      let touchStartX = null;
+      spaceRoot.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      spaceRoot.addEventListener('touchend', (e) => {
+        if (touchStartX === null || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 48) go(activeIdx + (dx < 0 ? 1 : -1));
+      }, { passive: true });
     }
   });
 })();
