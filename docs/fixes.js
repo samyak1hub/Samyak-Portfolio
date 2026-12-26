@@ -286,5 +286,122 @@
         btn.style.setProperty('--my', `${e.clientY - r.top}px`);
       });
     });
+
+    // SpaceEdu-style Featured Case Study switcher (#work #space-showcase)
+    const spaceRoot = document.getElementById('space-showcase');
+    if (spaceRoot) {
+      const ORDER = ['urban', 'stock', 'haqbol'];
+      const ITEMS = {
+        urban: {
+          idx: '01 / 03',
+          eyebrow: 'CASE STUDY 01 · GEOSPATIAL & ML',
+          name: 'URBANTWIN AI',
+          short: 'URBANTWIN',
+          lede: '3D Nagpur digital twin uniting OpenStreetMap footprints, SUMO traffic replay, and 5-minute congestion forecasting.',
+          kpis: [['2,789', 'footprints'], ['56', 'features'], ['83.86%', 'test acc']],
+          main: { text: 'LIVE DEMO', href: 'https://urbantwinai.samyakdhawale.me' },
+          sub: { text: 'GITHUB', href: 'https://github.com/samyak1hub/UrbanTwinAI' },
+          study: { text: 'CASE STUDY', href: 'https://samyak-portfolio.onrender.com/urbantwin.html' }
+        },
+        stock: {
+          idx: '02 / 03',
+          eyebrow: 'CASE STUDY 02 · FINANCIAL RESEARCH',
+          name: 'STOCKPREDICT AI',
+          short: 'STOCKPREDICT',
+          lede: 'Streamlit research dashboard combining historical market charts, experimental LSTM forecasts, news sentiment, and portfolio tracking.',
+          kpis: [['15', 'modules'], ['6', 'LSTM models'], ['12', 'stocks']],
+          main: { text: 'CASE STUDY', href: 'https://samyak-portfolio.onrender.com/stockpredict.html' },
+          sub: null,
+          study: null
+        },
+        haqbol: {
+          idx: '03 / 03',
+          eyebrow: 'CASE STUDY 03 · SOCIAL IMPACT',
+          name: 'HAQBOL',
+          short: 'HAQBOL',
+          lede: 'Voice-first wage tracking prototype for daily-wage workers supporting Hindi, Marathi, and English with PDF reports.',
+          kpis: [['3', 'languages'], ['Voice + text', 'input'], ['PDF', 'reports']],
+          main: { text: 'GITHUB', href: 'https://github.com/samyak1hub/HaqBol' },
+          sub: null,
+          study: { text: 'CASE STUDY', href: 'https://samyak-portfolio.onrender.com/haqbol.html' }
+        }
+      };
+
+      const eyebrowEl = document.getElementById('space-eyebrow');
+      const titleEl = document.getElementById('space-title');
+      const ledeEl = document.getElementById('space-lede');
+      const kpisEl = document.getElementById('space-kpis');
+      const mainCta = document.getElementById('space-main-cta');
+      const subCta = document.getElementById('space-sub-cta');
+      const studyCta = document.getElementById('space-study-cta');
+      const hintEl = document.getElementById('space-hint');
+      const orbL = spaceRoot.querySelector('.space-orb-l');
+      const orbR = spaceRoot.querySelector('.space-orb-r');
+      const labelL = document.getElementById('space-label-l');
+      const labelR = document.getElementById('space-label-r');
+      const layers = Array.from(spaceRoot.querySelectorAll('.space-sky-layer'));
+      let current = 'urban';
+
+      const setLink = (el, cfg) => {
+        if (!el) return;
+        if (cfg) {
+          el.hidden = false;
+          el.textContent = cfg.text;
+          el.href = cfg.href;
+        } else {
+          el.hidden = true;
+        }
+      };
+
+      const showProject = (next) => {
+        if (!ITEMS[next] || next === current) return;
+        current = next;
+        const item = ITEMS[next];
+        layers.forEach((layer) => layer.classList.toggle('is-active', layer.dataset.project === next));
+        if (eyebrowEl) eyebrowEl.textContent = item.eyebrow;
+        if (titleEl) titleEl.textContent = item.name;
+        if (ledeEl) ledeEl.textContent = item.lede;
+        if (hintEl) hintEl.textContent = `Click either side orb to switch · ${item.idx}`;
+        if (kpisEl) {
+          kpisEl.replaceChildren();
+          item.kpis.forEach(([val, lbl]) => {
+            const span = document.createElement('span');
+            const b = document.createElement('b');
+            b.textContent = val;
+            span.append(b, ` ${lbl}`);
+            kpisEl.appendChild(span);
+          });
+        }
+        setLink(mainCta, item.main);
+        setLink(subCta, item.sub);
+        setLink(studyCta, item.study);
+
+        const rest = ORDER.filter((id) => id !== next);
+        [[orbL, labelL, rest[0]], [orbR, labelR, rest[1]]].forEach(([orb, lbl, id]) => {
+          if (orb) {
+            orb.dataset.target = id;
+            orb.setAttribute('aria-label', `Show ${ITEMS[id].name}`);
+            orb.querySelectorAll('img').forEach((img) => {
+              img.classList.toggle('is-shown', img.dataset.project === id);
+            });
+          }
+          if (lbl) {
+            lbl.dataset.target = id;
+            lbl.textContent = ITEMS[id].short;
+          }
+        });
+      };
+
+      // Set initial targets without skipping DOM sync
+      orbL.dataset.target = 'stock';
+      labelL.dataset.target = 'stock';
+      orbR.dataset.target = 'haqbol';
+      labelR.dataset.target = 'haqbol';
+
+      [orbL, orbR, labelL, labelR].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('click', () => showProject(el.dataset.target));
+      });
+    }
   });
 })();
