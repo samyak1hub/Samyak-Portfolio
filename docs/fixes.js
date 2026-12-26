@@ -323,6 +323,8 @@
       const labelL = document.getElementById('space-label-l');
       const labelR = document.getElementById('space-label-r');
       const layers = Array.from(spaceRoot.querySelectorAll('.space-sky-layer'));
+      const stepBtns = Array.from(spaceRoot.querySelectorAll('.space-progress-dots button'));
+      const workSection = document.getElementById('work');
       let current = 'urban';
 
       const setLink = (el, cfg) => {
@@ -336,15 +338,29 @@
         }
       };
 
-      const showProject = (next) => {
+      const triggerSlideAnim = (dir) => {
+        if (reduced) return;
+        spaceRoot.classList.remove('is-anim-next', 'is-anim-prev');
+        void spaceRoot.offsetWidth;
+        spaceRoot.classList.add(dir >= 0 ? 'is-anim-next' : 'is-anim-prev');
+      };
+
+      const showProject = (next, forceDir) => {
         if (!ITEMS[next] || next === current) return;
+        const prevIdx = ORDER.indexOf(current);
+        const nextIdx = ORDER.indexOf(next);
+        const dir = typeof forceDir === 'number' ? forceDir : nextIdx - prevIdx;
         current = next;
         const item = ITEMS[next];
-        layers.forEach((layer) => layer.classList.toggle('is-active', layer.dataset.project === next));
+        layers.forEach((layer) => {
+          const idx = ORDER.indexOf(layer.dataset.project);
+          layer.classList.toggle('is-active', layer.dataset.project === next);
+          layer.classList.toggle('is-past', idx < nextIdx);
+        });
         if (eyebrowEl) eyebrowEl.textContent = item.eyebrow;
         if (titleEl) titleEl.textContent = item.name;
         if (ledeEl) ledeEl.textContent = item.lede;
-        if (hintEl) hintEl.textContent = `Click either side orb to switch · ${item.idx}`;
+        if (hintEl) hintEl.textContent = `Scroll or click either orb to switch · ${item.idx}`;
         if (kpisEl) {
           kpisEl.replaceChildren();
           item.kpis.forEach(([val, lbl]) => {
@@ -358,6 +374,7 @@
         setLink(mainCta, item.main);
         setLink(subCta, item.sub);
         setLink(studyCta, item.study);
+        stepBtns.forEach((btn, i) => btn.setAttribute('aria-current', i === nextIdx ? 'true' : 'false'));
 
         const rest = ORDER.filter((id) => id !== next);
         [[orbL, labelL, rest[0]], [orbR, labelR, rest[1]]].forEach(([orb, lbl, id]) => {
@@ -373,6 +390,21 @@
             lbl.textContent = ITEMS[id].short;
           }
         });
+        triggerSlideAnim(dir);
+      };
+
+      const scrollToProject = (id) => {
+        const idx = ORDER.indexOf(id);
+        if (idx < 0) return;
+        showProject(id);
+        if (workSection && !reduced) {
+          const span = Math.max(0, workSection.offsetHeight - window.innerHeight);
+          if (span > 40) {
+            const stops = [0.06, 0.5, 0.94];
+            const top = workSection.getBoundingClientRect().top + window.scrollY + span * stops[idx];
+            window.scrollTo({ top, behavior: 'smooth' });
+          }
+        }
       };
 
       // Set initial targets without skipping DOM sync
@@ -383,8 +415,39 @@
 
       [orbL, orbR, labelL, labelR].forEach((el) => {
         if (!el) return;
-        el.addEventListener('click', () => showProject(el.dataset.target));
+        el.addEventListener('click', () => scrollToProject(el.dataset.target));
       });
+      stepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.step);
+          if (ORDER[idx]) scrollToProject(ORDER[idx]);
+        });
+      });
+
+      // Scroll-driven planet switching & parallax drift
+      if (workSection && !reduced) {
+        let ticking = false;
+        const onWorkScroll = () => {
+          ticking = false;
+          const span = workSection.offsetHeight - window.innerHeight;
+          if (span <= 20) return;
+          const rect = workSection.getBoundingClientRect();
+          const p = Math.max(0, Math.min(1, -rect.top / span));
+          spaceRoot.style.setProperty('--space-p', p.toFixed(4));
+          spaceRoot.style.setProperty('--orb-drift', ((p - 0.5) * 2).toFixed(4));
+          const targetId = p < 0.33 ? ORDER[0] : p < 0.67 ? ORDER[1] : ORDER[2];
+          if (targetId !== current) showProject(targetId);
+        };
+        const queueScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(onWorkScroll);
+          }
+        };
+        window.addEventListener('scroll', queueScroll, { passive: true });
+        window.addEventListener('resize', queueScroll, { passive: true });
+        onWorkScroll();
+      }
     }
   });
 })();
