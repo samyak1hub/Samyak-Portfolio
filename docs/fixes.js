@@ -203,5 +203,35 @@
         }, true);
       });
     }
+
+    const copyFooterBtn = document.getElementById('copy-footer-email');
+    const copyFooterStatus = document.getElementById('copy-footer-status');
+    if (copyFooterBtn) {
+      copyFooterBtn.addEventListener('click', async () => {
+        const email = copyFooterBtn.dataset.email || 'founder@samyakdhawale.me';
+        const original = copyFooterBtn.textContent;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(email);
+          } else {
+            const tmp = document.createElement('input');
+            tmp.value = email;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            tmp.remove();
+          }
+          copyFooterBtn.textContent = 'Copied!';
+          if (copyFooterStatus) copyFooterStatus.textContent = `Copied ${email} to clipboard.`;
+        } catch {
+          copyFooterBtn.textContent = email;
+          if (copyFooterStatus) copyFooterStatus.textContent = `Email address: ${email}`;
+        }
+        window.setTimeout(() => {
+          copyFooterBtn.textContent = original;
+          if (copyFooterStatus) copyFooterStatus.textContent = '';
+        }, 2000);
+      });
+    }
   });
 })();
