@@ -394,23 +394,60 @@
       if (labelL) labelL.dataset.idx = '2';
       if (labelR) labelR.dataset.idx = '1';
 
+      const workSection = document.getElementById('work');
+      const scrollToIdx = (idx) => {
+        go(idx);
+        if (workSection && !reduced) {
+          const span = Math.max(0, workSection.offsetHeight - window.innerHeight);
+          if (span > 40) {
+            const stops = [0.06, 0.5, 0.94];
+            const top = workSection.getBoundingClientRect().top + window.scrollY + span * stops[idx];
+            window.scrollTo({ top, behavior: 'smooth' });
+          }
+        }
+      };
+
       nodes.forEach((node) => {
         node.addEventListener('click', () => {
           const idx = ORDER.indexOf(node.dataset.project);
-          if (idx !== -1 && idx !== activeIdx) go(idx);
+          if (idx !== -1 && idx !== activeIdx) scrollToIdx(idx);
         });
       });
       [labelL, labelR].forEach((lbl) => {
-        if (lbl) lbl.addEventListener('click', () => go(Number(lbl.dataset.idx)));
+        if (lbl) lbl.addEventListener('click', () => scrollToIdx(Number(lbl.dataset.idx)));
       });
       stepBtns.forEach((btn) => {
-        btn.addEventListener('click', () => go(Number(btn.dataset.step)));
+        btn.addEventListener('click', () => scrollToIdx(Number(btn.dataset.step)));
       });
       spaceRoot.tabIndex = -1;
       spaceRoot.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') go(activeIdx + 1);
-        if (e.key === 'ArrowLeft') go(activeIdx - 1);
+        if (e.key === 'ArrowRight') scrollToIdx((activeIdx + 1) % ORDER.length);
+        if (e.key === 'ArrowLeft') scrollToIdx((activeIdx + ORDER.length - 1) % ORDER.length);
       });
+
+      // Scroll-driven planet glide through #work pinned track
+      if (workSection && !reduced) {
+        let ticking = false;
+        const onWorkScroll = () => {
+          ticking = false;
+          const span = workSection.offsetHeight - window.innerHeight;
+          if (span <= 20) return;
+          const rect = workSection.getBoundingClientRect();
+          const p = Math.max(0, Math.min(1, -rect.top / span));
+          spaceRoot.style.setProperty('--space-p', p.toFixed(4));
+          const targetIdx = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+          if (targetIdx !== activeIdx) go(targetIdx);
+        };
+        const queueScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(onWorkScroll);
+          }
+        };
+        window.addEventListener('scroll', queueScroll, { passive: true });
+        window.addEventListener('resize', queueScroll, { passive: true });
+        onWorkScroll();
+      }
       // Touch swipe support on mobile
       let touchStartX = null;
       spaceRoot.addEventListener('touchstart', (e) => {

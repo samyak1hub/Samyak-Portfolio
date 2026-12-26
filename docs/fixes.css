@@ -286,7 +286,7 @@ main > section#work,
   position: relative !important;
   width: 100% !important;
   max-width: none !important;
-  height: auto !important;
+  height: 240vh !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -298,9 +298,10 @@ main > section#work,
   display: none !important;
 }
 #work #space-showcase {
-  position: relative !important;
+  position: sticky !important;
+  top: 0 !important;
   width: 100% !important;
-  height: clamp(620px, 94svh, 880px) !important;
+  height: 100svh !important;
   min-height: 580px !important;
   border-radius: 0 !important;
   overflow: hidden !important;
@@ -629,6 +630,24 @@ main > section#work,
   border-color: #79dce8 !important;
   color: #071227 !important;
 }
+#work #space-showcase .space-progress-track {
+  width: min(220px, 65vw) !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.20) !important;
+  overflow: hidden !important;
+}
+#work #space-showcase .space-progress-track span {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #79dce8, #ffffff) !important;
+  box-shadow: 0 0 10px rgba(121, 220, 232, 0.75) !important;
+  transform-origin: left center !important;
+  transform: scaleX(var(--space-p, 0.08)) !important;
+  transition: transform 0.08s linear !important;
+}
 #work #space-showcase .space-hint {
   margin: 0 !important;
   font-family: 'Hanken Grotesk', system-ui, sans-serif !important;
@@ -645,7 +664,9 @@ main > section#work,
   #work #space-showcase .space-label-r { right: 86px !important; }
 }
 @media (max-width: 620px) {
-  #work #space-showcase { height: 640px !important; }
+  main > section#work,
+  #work { height: 210vh !important; }
+  #work #space-showcase { height: 100svh !important; min-height: 560px !important; }
   #work #space-showcase .space-title { white-space: normal !important; font-size: clamp(2.1rem, 10vw, 3.1rem) !important; }
   #work .space-planet-node { width: 98px !important; height: 98px !important; top: 78% !important; }
   #work #space-showcase .space-label { top: calc(78% + 60px) !important; transform: none !important; font-size: 0.72rem !important; letter-spacing: 0.16em !important; }
@@ -656,6 +677,9 @@ main > section#work,
   #work #space-showcase .space-btn-sub { height: 46px !important; font-size: 0.78rem !important; }
 }
 @media (prefers-reduced-motion: reduce) {
+  main > section#work,
+  #work { height: auto !important; }
+  #work #space-showcase { position: relative !important; height: 640px !important; }
   #work .space-planet-node,
   #work .space-sky-layer,
   #work .space-copy-inner,
