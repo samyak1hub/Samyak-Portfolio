@@ -335,13 +335,13 @@ main > section#work,
   height: 100% !important;
   object-fit: cover !important;
   display: block !important;
-  filter: saturate(0.88) brightness(0.40) contrast(1.08) !important;
-  transform: scale(1.04) !important;
-  animation: spaceSkyDrift 20s ease-in-out infinite alternate !important;
+  filter: none !important;
+  transform: scale(1.02) !important;
+  animation: spaceSkyDrift 24s ease-in-out infinite alternate !important;
 }
 @keyframes spaceSkyDrift {
-  from { transform: scale(1.03) translate3d(0, 0, 0); }
-  to { transform: scale(1.09) translate3d(-1.4%, -0.8%, 0); }
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.06) translate3d(-0.8%, -0.5%, 0); }
 }
 #work .space-sky::after {
   content: "" !important;
@@ -349,8 +349,8 @@ main > section#work,
   inset: 0 !important;
   pointer-events: none !important;
   background:
-    radial-gradient(ellipse 68% 60% at 50% 44%, rgba(6, 20, 42, 0.28) 0%, rgba(4, 16, 31, 0.88) 78%),
-    linear-gradient(180deg, rgba(4, 16, 31, 0.78) 0%, rgba(4, 16, 31, 0.18) 45%, rgba(4, 16, 31, 0.90) 100%) !important;
+    radial-gradient(ellipse 68% 60% at 50% 45%, rgba(4, 16, 31, 0.14) 0%, rgba(4, 16, 31, 0.56) 82%),
+    linear-gradient(180deg, rgba(4, 16, 31, 0.48) 0%, rgba(4, 16, 31, 0.08) 45%, rgba(4, 16, 31, 0.62) 100%) !important;
 }
 #work .space-stage-ui {
   position: relative !important;
@@ -503,25 +503,21 @@ main > section#work,
   position: absolute !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
-  width: 196px !important;
-  height: 196px !important;
+  width: 210px !important;
+  height: 210px !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 50% !important;
-  background: #0c2240 !important;
-  overflow: hidden !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
   cursor: pointer !important;
   z-index: 2 !important;
-  box-shadow:
-    0 0 0 2px rgba(121, 220, 232, 0.48),
-    0 0 42px rgba(121, 220, 232, 0.24) !important;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease !important;
+  box-shadow: none !important;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 #work #space-showcase .space-orb:hover {
-  transform: translateY(-50%) scale(1.06) !important;
-  box-shadow:
-    0 0 0 2px rgba(121, 220, 232, 0.95),
-    0 0 54px rgba(121, 220, 232, 0.44) !important;
+  transform: translateY(-50%) scale(1.055) !important;
+  box-shadow: none !important;
 }
 #work #space-showcase .space-orb:focus-visible,
 #work #space-showcase .space-label:focus-visible,
@@ -530,14 +526,14 @@ main > section#work,
   outline: 2px solid #79dce8 !important;
   outline-offset: 4px !important;
 }
-#work #space-showcase .space-orb-l { left: -92px !important; }
-#work #space-showcase .space-orb-r { right: -92px !important; }
+#work #space-showcase .space-orb-l { left: -98px !important; }
+#work #space-showcase .space-orb-r { right: -98px !important; }
 #work #space-showcase .space-orb img {
   display: none !important;
   width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  filter: saturate(1.08) brightness(0.92) !important;
+  height: auto !important;
+  object-fit: contain !important;
+  filter: none !important;
 }
 #work #space-showcase .space-orb img.is-shown {
   display: block !important;
