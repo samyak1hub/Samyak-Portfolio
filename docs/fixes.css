@@ -223,6 +223,26 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
+#open-source .os-grid:has(> .os-card:only-child) {
+  grid-template-columns: 1fr;
+}
+#open-source .os-card:only-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
+}
+#open-source .os-card:only-child small,
+#open-source .os-card:only-child h3,
+#open-source .os-card:only-child p {
+  grid-column: 1;
+}
+#open-source .os-card:only-child a {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  margin-top: 0;
+  white-space: nowrap;
+}
 #open-source .os-card {
   display: flex;
   flex-direction: column;
@@ -258,6 +278,13 @@
   #open-source .os-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* 6. Deduplicate #work: keep interactive slice showcase, hide duplicate carousel (DOM kept for experience.js) */
+#work .slides,
+#work .slider-controls,
+#work .slide-dots {
+  display: none !important;
 }
 
 /* 5. Prevent narrow-viewport horizontal overflow while preserving sticky positioning */
