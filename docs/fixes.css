@@ -280,6 +280,107 @@
   }
 }
 
+/* 10. Mossline design system inside #archive ("Builds & experiments.") */
+#archive {
+  --ml-ink: #10291a;
+  --ml-ink2: #2c4434;
+  --ml-mist: #e7ebe8;
+  --ml-lime: #c6f35c;
+  --ml-lime2: #a9dd3a;
+  position: relative;
+}
+#archive .eyebrow {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 22px !important;
+  padding: 0 9px !important;
+  background: var(--ml-lime) !important;
+  color: var(--ml-ink) !important;
+  border-radius: 3px !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+}
+#archive .filters button[aria-pressed="true"] {
+  background: var(--ml-ink) !important;
+  border-color: var(--ml-ink) !important;
+  color: var(--ml-lime) !important;
+}
+#archive #archive-grid > article {
+  background: #1b3122 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 16px !important;
+  color: #fff !important;
+  transform-style: preserve-3d !important;
+  will-change: transform !important;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+#archive #archive-grid > article:hover {
+  border-color: rgba(198, 243, 92, 0.6) !important;
+  box-shadow: 0 22px 44px rgba(16, 41, 26, 0.28) !important;
+}
+#archive #archive-grid > article > small:first-of-type {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: fit-content !important;
+  padding: 3px 8px !important;
+  border-radius: 3px !important;
+  background: rgba(198, 243, 92, 0.16) !important;
+  color: var(--ml-lime) !important;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+#archive #archive-grid > article h3 {
+  color: #fff !important;
+}
+#archive #archive-grid > article > p {
+  color: rgba(246, 247, 244, 0.82) !important;
+}
+#archive #archive-grid > article .tags span {
+  background: rgba(244, 247, 243, 0.12) !important;
+  color: #e7ebe8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+#archive #archive-grid > article > small:last-of-type {
+  color: rgba(231, 235, 232, 0.68) !important;
+}
+#archive #archive-grid > article a {
+  color: var(--ml-lime) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#archive #archive-grid > article .ml-arrow {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--ml-lime);
+  color: var(--ml-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  z-index: 2;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+#archive #archive-grid > article:hover .ml-arrow {
+  transform: rotate(-45deg) scale(1.06);
+}
+#archive #archive-grid > article .bento-media img {
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+#archive #archive-grid > article:hover .bento-media img {
+  transform: scale(1.07) !important;
+}
+
 /* 9. Editorial Skills (heatbureau.com), Oversized Roadmap (wairk.fr), Slice Scrim (kargo-studio.com), Balanced GitHub Pills */
 #about .constellation button {
   position: relative !important;
