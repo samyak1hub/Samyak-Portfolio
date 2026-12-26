@@ -271,28 +271,6 @@
           media.append(badge, label);
         }
         card.prepend(media);
-        // Mossline lime corner arrow + 3D perspective tilt on pointermove
-        if (!card.querySelector('.ml-arrow')) {
-          const arrow = document.createElement('span');
-          arrow.className = 'ml-arrow';
-          arrow.setAttribute('aria-hidden', 'true');
-          arrow.textContent = '→';
-          card.style.position = 'relative';
-          card.appendChild(arrow);
-        }
-        if (!card.dataset.mlTilt) {
-          card.dataset.mlTilt = '1';
-          card.addEventListener('pointermove', (e) => {
-            if (reduced) return;
-            const r = card.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5;
-            const y = (e.clientY - r.top) / r.height - 0.5;
-            card.style.transform = `perspective(1000px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
-          });
-          card.addEventListener('pointerleave', () => {
-            card.style.transform = '';
-          });
-        }
       });
     };
     if (archiveGrid) {
