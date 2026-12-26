@@ -280,6 +280,52 @@
   }
 }
 
+/* 7. Recruiter snapshot strip in #about */
+#about .recruiter-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 16px 20px;
+  margin-bottom: 28px;
+  padding: 18px 22px;
+  background: #fff;
+  border: 1px solid var(--studio-line, #d9dfe9);
+  border-radius: 12px;
+}
+#about .recruiter-strip span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #244cc4;
+  margin-bottom: 4px;
+}
+#about .recruiter-strip strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0e1726;
+  line-height: 1.35;
+}
+#about .recruiter-strip .button {
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  #about .recruiter-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #about .recruiter-strip .button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+@media (max-width: 560px) {
+  #about .recruiter-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* 6. Deduplicate #work: keep interactive slice showcase, hide duplicate carousel (DOM kept for experience.js) */
 #work .slides,
 #work .slider-controls,
