@@ -411,6 +411,20 @@
         if (e.key === 'ArrowRight') go(activeIdx + 1);
         if (e.key === 'ArrowLeft') go(activeIdx - 1);
       });
+      // Mouse-wheel planet switching (matches demo; releases cleanly at Earth top & Mars bottom)
+      let wheelLock = false;
+      spaceRoot.addEventListener('wheel', (e) => {
+        if (reduced || Math.abs(e.deltaY) < 16) return;
+        const dir = e.deltaY > 0 ? 1 : -1;
+        const nextIdx = activeIdx + dir;
+        if (nextIdx < 0 || nextIdx >= ORDER.length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (wheelLock) return;
+        wheelLock = true;
+        go(nextIdx);
+        window.setTimeout(() => { wheelLock = false; }, 650);
+      }, { passive: false });
       // Touch swipe support on mobile
       let touchStartX = null;
       spaceRoot.addEventListener('touchstart', (e) => {
