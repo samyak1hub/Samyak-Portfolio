@@ -156,25 +156,8 @@
   });
   window.addEventListener('scroll', settleVisibleOrAbove, { passive: true });
 
-  /* Interactive Vertical Slice Accordion + deterministic #work carousel controls */
+  /* Deterministic #work carousel controls (legacy DOM kept hidden for experience.js) */
   window.addEventListener('DOMContentLoaded', () => {
-    const slices = Array.from(document.querySelectorAll('#slice-showcase .slice-card'));
-    if (slices.length) {
-      const activate = (card) => {
-        slices.forEach((c) => c.classList.toggle('is-active', c === card));
-      };
-      slices.forEach((card) => {
-        card.addEventListener('mouseenter', () => {
-          if (matchMedia('(hover: hover)').matches) activate(card);
-        });
-        card.addEventListener('focus', () => activate(card));
-        card.addEventListener('click', (e) => {
-          if (e.target.closest('a')) return;
-          activate(card);
-        });
-      });
-    }
-
     const slideHost = document.getElementById('slides');
     const slideCards = slideHost ? Array.from(slideHost.querySelectorAll('.project')) : [];
     const slideDots = Array.from(document.querySelectorAll('.slide-dots button'));
