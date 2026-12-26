@@ -277,5 +277,14 @@
       enhanceArchiveBento();
       new MutationObserver(enhanceArchiveBento).observe(archiveGrid, { childList: true });
     }
+
+    // Cursor-tracking spotlight on Technical Skills cards
+    document.querySelectorAll('#about .constellation button').forEach((btn) => {
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        btn.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        btn.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
   });
 })();

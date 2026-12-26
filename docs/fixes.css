@@ -280,6 +280,124 @@
   }
 }
 
+/* 9. Editorial Skills (heatbureau.com), Oversized Roadmap (wairk.fr), Slice Scrim (kargo-studio.com), Balanced GitHub Pills */
+#about .constellation button {
+  position: relative !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 18px 20px !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+#about .constellation button::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(36, 76, 196, 0.14), transparent 70%) !important;
+  opacity: 0 !important;
+  transition: opacity 0.22s ease !important;
+  pointer-events: none !important;
+}
+#about .constellation button:hover::before {
+  opacity: 1 !important;
+}
+#about .constellation button:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(36, 76, 196, 0.55) !important;
+  box-shadow: 0 12px 26px rgba(14, 23, 38, 0.08) !important;
+}
+
+#roadmap .roadmap {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+#roadmap .roadmap article {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  min-height: 140px !important;
+  padding: 22px !important;
+  background: #fff !important;
+  border: 1px solid var(--studio-line, #d9dfe9) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease !important;
+}
+#roadmap .roadmap article::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  height: 3px !important;
+  width: 0 !important;
+  background: linear-gradient(90deg, #244cc4, #38bdf8) !important;
+  transition: width 0.35s ease !important;
+}
+#roadmap .roadmap article:hover::after {
+  width: 100% !important;
+}
+#roadmap .roadmap article:hover {
+  transform: translateY(-3px) !important;
+  border-color: #0e1726 !important;
+  box-shadow: 0 14px 30px rgba(14, 23, 38, 0.08) !important;
+}
+#roadmap .roadmap article small {
+  font-size: 2.2rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.05em !important;
+  color: rgba(36, 76, 196, 0.24) !important;
+  line-height: 1 !important;
+  transition: color 0.24s ease !important;
+}
+#roadmap .roadmap article:hover small {
+  color: #244cc4 !important;
+}
+#roadmap .roadmap article h3 {
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  margin: 16px 0 0 !important;
+}
+@media (max-width: 900px) {
+  #roadmap .roadmap {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 560px) {
+  #roadmap .roadmap {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+#work #slice-showcase .slice-card.is-active .slice-scrim {
+  background: linear-gradient(180deg, rgba(10, 15, 28, 0.18) 0%, rgba(10, 15, 28, 0.78) 52%, rgba(10, 15, 28, 0.94) 100%) !important;
+}
+
+#tools .repo-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+#tools .repo-list a {
+  padding: 10px 18px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--studio-line, #d9dfe9) !important;
+  background: #fff !important;
+  color: #0e1726 !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
+}
+#tools .repo-list a:hover {
+  transform: translateY(-2px) !important;
+  background: #0e1726 !important;
+  border-color: #0e1726 !important;
+  color: #fff !important;
+  box-shadow: 0 10px 20px rgba(14, 23, 38, 0.14) !important;
+}
+
 /* 8. Clean, unclipped equal-height archive card grid + liquid-glass prompt bar */
 #archive .search-label {
   display: flex !important;
