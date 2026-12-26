@@ -341,16 +341,22 @@
   border-color: #0a0a0a !important;
   color: #fafafa !important;
 }
+#archive #archive-grid,
 #archive .archive {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 20px !important;
   border-top: 0 !important;
 }
+#archive #archive-grid > article,
+#archive #archive-grid > article:first-child,
+#archive #archive-grid > article:nth-child(2),
 #archive .archive article,
 #archive .archive article:first-child,
 #archive .archive article:nth-child(2) {
   grid-column: auto !important;
+  grid-row: auto !important;
+  width: auto !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 12px !important;
