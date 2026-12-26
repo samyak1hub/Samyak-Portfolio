@@ -89,7 +89,7 @@ class SecurityTests(unittest.TestCase):
             self.assertEqual(self.client.post('/api/contact',json={'name':'Test','email':'test@example.com','message':'Valid test message'}).status_code,503)
 
     def test_page_script_hashes_allow_all_reviewed_scripts_only(self):
-        pages = [(('/' if p.name=='index.html' else '/'+p.name),p) for p in sorted((ROOT/'public').glob('*.html'))]
+        pages = [(('/' if p.name=='index.html' else '/'+p.name), (ROOT/'docs'/'index.html' if p.name=='index.html' else p)) for p in sorted((ROOT/'public').glob('*.html'))]
         pages.append(('/admin',ROOT/'private'/'admin.html'))
         with patch.dict(os.environ, {'ADMIN_PASSWORD':'example-test-only'}):
             for path, file in pages:
