@@ -371,6 +371,59 @@
   box-shadow: 0 1px 2px rgba(14, 23, 38, 0.04) !important;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
 }
+#archive #archive-grid > article .bento-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+#archive #archive-grid > article .bento-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+#archive #archive-grid > article:hover .bento-media img {
+  transform: scale(1.04);
+}
+#archive #archive-grid > article .bento-tone-slate {
+  background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+}
+#archive #archive-grid > article .bento-tone-indigo {
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+}
+#archive #archive-grid > article .bento-tone-sky {
+  background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%);
+}
+#archive #archive-grid > article .bento-tone-zinc {
+  background: linear-gradient(135deg, #18181b 0%, #3f3f46 100%);
+}
+#archive #archive-grid > article .bento-tone-amber {
+  background: linear-gradient(135deg, #451a03 0%, #92400e 100%);
+}
+#archive #archive-grid > article .bento-badge {
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: #fff;
+  line-height: 1;
+}
+#archive #archive-grid > article .bento-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 #archive .archive article:hover {
   transform: translateY(-3px) !important;
   border-color: #b7c6e4 !important;

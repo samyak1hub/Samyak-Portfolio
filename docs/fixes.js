@@ -233,5 +233,49 @@
         }, 2000);
       });
     }
+
+    // Bento Grid visual preview banners for #archive cards (re-applies on filter/search)
+    const archiveGrid = document.getElementById('archive-grid');
+    const previewMap = {
+      'UrbanTwinAI': { img: 'cases/urban-live.png', alt: 'UrbanTwinAI live preview' },
+      'StockPredictAI': { img: 'cases/stock.webp', alt: 'StockPredictAI dashboard preview' },
+      'HaqBol': { img: 'cases/haqbol.webp', alt: 'HaqBol app preview' },
+      'filesure-cin-checker': { badge: 'TS', label: 'CIN / LLPIN Validator', tone: 'slate' },
+      'Employee Management Portal': { badge: 'Java', label: 'Spring MVC · MySQL', tone: 'indigo' },
+      'Random Weather': { badge: 'JS', label: 'UI Experiment', tone: 'sky' },
+      'Counter App': { badge: 'JS', label: 'Micro-Interaction', tone: 'zinc' },
+      'BMI Calculator': { badge: 'CSS', label: 'Practice Build', tone: 'amber' }
+    };
+    const enhanceArchiveBento = () => {
+      if (!archiveGrid) return;
+      archiveGrid.querySelectorAll(':scope > article').forEach((card) => {
+        if (card.querySelector('.bento-media')) return;
+        const titleEl = card.querySelector('h3');
+        const key = titleEl ? titleEl.textContent.trim() : '';
+        const meta = previewMap[key];
+        const media = document.createElement('div');
+        media.className = 'bento-media' + (meta && meta.tone ? ` bento-tone-${meta.tone}` : '');
+        if (meta && meta.img) {
+          const img = document.createElement('img');
+          img.src = meta.img;
+          img.alt = meta.alt || key;
+          img.loading = 'lazy';
+          media.appendChild(img);
+        } else {
+          const badge = document.createElement('span');
+          badge.className = 'bento-badge';
+          badge.textContent = (meta && meta.badge) || 'Code';
+          const label = document.createElement('span');
+          label.className = 'bento-label';
+          label.textContent = (meta && meta.label) || key;
+          media.append(badge, label);
+        }
+        card.prepend(media);
+      });
+    };
+    if (archiveGrid) {
+      enhanceArchiveBento();
+      new MutationObserver(enhanceArchiveBento).observe(archiveGrid, { childList: true });
+    }
   });
 })();
