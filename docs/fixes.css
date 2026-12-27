@@ -1041,3 +1041,24 @@ main,
 #contact {
   overflow-x: clip;
 }
+
+
+
+/* Shortcuts and accessible, low-motion alternatives. */
+.dragon-opening .opening-shortcuts { position:absolute; z-index:5; left:clamp(16px, 4vw, 48px); bottom:18px; display:flex; flex-wrap:wrap; gap:8px; }
+.dragon-opening .opening-shortcuts .advance, .opening-resume { position:static; transform:none; display:inline-flex; align-items:center; min-height:44px; padding:10px 16px; border-radius:999px; background:#f6e6d4; color:#130d09; font:600 14px/1.2 system-ui,sans-serif; text-decoration:none; }
+.dragon-opening .opening-shortcuts a:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+#profile-intro .profile-actions { margin: 0 0 14px; }
+#work #space-showcase .space-hint a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.os-evaluation { grid-column:1 / -1; }
+.credential-list { margin: 1rem 0; }
+.credential-list summary { cursor:pointer; font-weight:600; }
+.credential-list li { margin:.4rem 0; }
+@media(max-width:767px) {
+  #profile-intro.reference-hero { padding-top:clamp(210px, 37svh, 310px); }
+  .dragon-opening .opening-shortcuts { bottom:12px; left:12px; }
+}
+
+.nav-resume { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border:1px solid #c9cdda; border-radius:999px; color:#17213a; background:#fff; text-decoration:none; white-space:nowrap; font:500 14px system-ui,sans-serif; }
+.nav-resume:focus-visible { outline:3px solid #244cc4; outline-offset:3px; }
+@media(max-width:767px) { .nav-resume { display:none; } }
