@@ -411,19 +411,32 @@
         if (e.key === 'ArrowRight') go(activeIdx + 1);
         if (e.key === 'ArrowLeft') go(activeIdx - 1);
       });
-      // Mouse-wheel planet switching (matches demo; releases cleanly at Earth top & Mars bottom)
+      // Mouse-wheel planet switching (only when the stage is actually in view; releases cleanly at edges)
       let wheelLock = false;
       spaceRoot.addEventListener('wheel', (e) => {
-        if (reduced || Math.abs(e.deltaY) < 16) return;
+        if (reduced || Math.abs(e.deltaY) < 24) return;
+        const rect = spaceRoot.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const visible = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
+        const stageVisibleRatio = visible / Math.max(1, Math.min(rect.height, vh));
+        // Don't hijack scroll while only a sliver of #work is on screen
+        if (stageVisibleRatio < 0.85) return;
+
         const dir = e.deltaY > 0 ? 1 : -1;
+        if (dir > 0 && rect.top > 90) return;
+        if (dir < 0 && rect.bottom < vh - 90) return;
+
         const nextIdx = activeIdx + dir;
         if (nextIdx < 0 || nextIdx >= ORDER.length) return;
         e.preventDefault();
         e.stopPropagation();
         if (wheelLock) return;
         wheelLock = true;
+        if (Math.abs(rect.top) > 40) {
+          spaceRoot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
         go(nextIdx);
-        window.setTimeout(() => { wheelLock = false; }, 650);
+        window.setTimeout(() => { wheelLock = false; }, 850);
       }, { passive: false });
       // Touch swipe support on mobile
       let touchStartX = null;
