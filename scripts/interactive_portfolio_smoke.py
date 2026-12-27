@@ -49,7 +49,7 @@ try:
         assert page.locator("#archive-grid a[href='#contact']").count() == 1
         assert page.locator("#repo-list a[href='#contact']").count() == 0
         inamigos = page.locator("#about .timeline article").filter(has=page.get_by_role("heading", name="InAmigos Foundation — AI Intern"))
-        toggle = inamigos.get_by_role("button", name="What I contributed at InAmigos Foundation")
+        toggle = inamigos.locator("summary")
         toggle.focus()
         toggle.press("Enter")
         assert inamigos.locator("details").evaluate("el => el.open")
@@ -57,7 +57,7 @@ try:
         toggle.press("Enter")
         assert not inamigos.locator("details").evaluate("el => el.open")
         bootcoding = page.locator("#about .timeline article").filter(has=page.get_by_role("heading", name="Bootcoding — Web Development Intern"))
-        bootcoding.get_by_role("button", name="What I contributed at Bootcoding").click()
+        bootcoding.locator("summary").click()
         assert bootcoding.get_by_text("Implemented page layouts", exact=False).is_visible()
         assert not errors, errors
         mobile = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
@@ -69,7 +69,7 @@ try:
         mobile.get_by_text('01 / INPUT').click()
         assert mobile.locator('.architecture-flow details').first.evaluate('el => el.open')
         assert mobile.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
-        mobile.get_by_role("button", name="What I contributed at InAmigos Foundation").click()
+        mobile.locator('summary[aria-label="What I contributed at InAmigos Foundation"]').click()
         assert mobile.get_by_text("Created an AI fact-checking awareness poster", exact=False).is_visible()
         assert mobile.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
         # Exercise the normal-motion sticky track; the reduced-motion smoke
