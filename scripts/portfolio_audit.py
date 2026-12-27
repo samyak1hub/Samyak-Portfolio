@@ -49,6 +49,17 @@ try:
             }""")
             import json
             print('AXE_' + name.upper(), json.dumps(results), flush=True)
+            frame = page.frame(url=lambda value: 'dragon.html' in value)
+            if frame:
+                frame.add_script_tag(path=str(root / 'node_modules/axe-core/axe.min.js'))
+                frame_results = frame.evaluate("""async () => (await axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']}})).violations.map(v => ({id:v.id, impact:v.impact, nodes:v.nodes.map(n => ({html:n.html, target:n.target, summary:n.failureSummary})).slice(0,15)}))""")
+                print('AXE_DRAGON_' + name.upper(), json.dumps(frame_results), flush=True)
+            if name == 'desktop':
+                visible_links = set(page.locator('a[href^="https://"]').evaluate_all('(els) => els.map(e => e.href.split("#")[0])'))
+                extra = sorted(visible_links - parser.urls)
+                print('DYNAMIC_PUBLIC_LINK_RESULTS', flush=True)
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    for result in pool.map(check, extra): print(*result, sep=' | ', flush=True)
             page.close()
         browser.close()
 finally:

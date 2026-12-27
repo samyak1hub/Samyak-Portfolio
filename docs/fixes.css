@@ -1072,3 +1072,5 @@ main,
 #archive .search-label input#search:focus-visible { outline: 3px solid #244cc4 !important; outline-offset: 3px; }
 #roadmap .roadmap article small { color: #536fc0 !important; }
 .os-evaluation a, #tools .tool-card > a { text-decoration: underline; text-underline-offset: 3px; }
+#cert-verification[hidden] { display: none !important; }
+.credential-list a { color: #244cc4; text-decoration: underline; text-underline-offset: 3px; }

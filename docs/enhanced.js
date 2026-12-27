@@ -120,10 +120,10 @@
   const records = [
     {issuer:'Cisco Networking Academy',title:'Introduction to Data Science',when:'May 2025',group:0,mark:'DS',topic:'Data science foundations',bg:'#243c44',ink:'#f2e6cc'},
     {issuer:'AMD AI Academy',title:'ROCm Certified Associate',when:'Nov 2026',group:1,mark:'AMD',topic:'ROCm and AI computing',bg:'#dfad9e',ink:'#591d16'},
-    {issuer:'Oracle',title:'OCI AI Foundations Associate',when:'Nov 2026',group:1,mark:'OCI',topic:'Cloud and AI foundations',bg:'#723e3b',ink:'#f5eadb'},
+    {issuer:'Oracle',title:'OCI AI Foundations Associate',verification:'https://catalog-education.oracle.com/ords/certview/sharebadge?id=86040c6c1d209e2e396600bd5a4bca774cfe7de89266f0818837b6977ae540ef',when:'Nov 2026',group:1,mark:'OCI',topic:'Cloud and AI foundations',bg:'#723e3b',ink:'#f5eadb'},
     {issuer:'Infosys Springboard',title:'Python Foundation',when:'Nov 2026',group:1,mark:'PY',topic:'Python programming foundations',bg:'#b2c1cc',ink:'#1f3b5c'},
-    {issuer:'Google',title:'Google AI Essentials',when:'Dec 2026',group:2,mark:'AI',topic:'Applied AI fundamentals',bg:'#e5d7a7',ink:'#244345'},
-    {issuer:'Google',title:'Google Prompting Essentials',when:'Dec 2026',group:2,mark:'PE',topic:'Prompting essentials',bg:'#dbd8c7',ink:'#1f3fb0'}
+    {issuer:'Google',title:'Google AI Essentials',verification:'https://coursera.org/verify/specialization/LT2OYE4RGPZ2',when:'Dec 2026',group:2,mark:'AI',topic:'Applied AI fundamentals',bg:'#e5d7a7',ink:'#244345'},
+    {issuer:'Google',title:'Google Prompting Essentials',verification:'https://coursera.org/verify/specialization/1DI031NYRE8D',when:'Dec 2026',group:2,mark:'PE',topic:'Prompting essentials',bg:'#dbd8c7',ink:'#1f3fb0'}
   ];
   const stage=$('#cert-stage'), certSection=$('#credentials'), caption=$('#cert-current'), detail=$('#credential-detail');
   if(stage && caption && detail && certSection) {
@@ -248,6 +248,7 @@
     function openDetail(i,card){
       if(detail.open||closeBusy)return;const r=records[i];restoreFocus=document.activeElement;if(Math.abs(current-target)>.06){current=target;setCaption(mod(Math.round(current),records.length));render();}const from=clipFrom(card);
       $('#cert-detail-issuer').textContent=r.issuer;$('#cert-detail-title').textContent=r.title;$('#cert-detail-date').textContent=r.when;$('#cert-detail-topic').textContent=r.topic;
+      const verification=$('#cert-verification'); verification.hidden=!r.verification; if(r.verification) verification.href=r.verification; else verification.removeAttribute('href');
       poster.replaceChildren(make('span','Portfolio credential','poster-label'),make('span',r.issuer,'poster-issuer'),make('strong',r.title,'poster-title'),make('div','','poster-art'),make('span',r.when+' · '+r.mark,'poster-date'));styleRecord(poster,r);
       detail.getAnimations?.().forEach(a=>a.cancel());detail.showModal();$('#cert-close').focus({preventScroll:true});
       if(reduced||!detail.animate){poster.style.setProperty('--ink-radius','1200px');return;}

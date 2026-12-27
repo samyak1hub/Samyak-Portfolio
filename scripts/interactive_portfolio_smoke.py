@@ -25,8 +25,15 @@ try:
         assert page.locator("#loss").inner_text() == "Loss: 5.76"
         page.get_by_text("View credentials as a simple list").click()
         assert page.get_by_text("ROCm Certified Associate — AMD AI Academy, Nov 2026").is_visible()
+        page.get_by_role("button", name="Select Google AI Essentials").click()
         page.get_by_role("button", name="View credential details").click()
         assert page.locator("#credential-detail").evaluate("el => el.open")
+        assert page.locator("#cert-verification").is_visible()
+        assert "coursera.org/verify/" in page.locator("#cert-verification").get_attribute("href")
+        page.get_by_role("button", name="Close credential details").click()
+        page.get_by_role("button", name="Select Introduction to Data Science").click()
+        page.get_by_role("button", name="View credential details").click()
+        assert page.locator("#cert-verification").is_hidden()
         page.get_by_role("button", name="Close credential details").click()
         assert page.locator("#archive-grid a[href='#contact']").count() == 1
         assert page.locator("#repo-list a[href='#contact']").count() == 0
