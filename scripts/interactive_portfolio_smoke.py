@@ -22,6 +22,13 @@ try:
         page.get_by_text('04 / PREDICT').click()
         assert page.locator('.architecture-flow details').nth(3).evaluate('el => el.open')
         assert page.get_by_text('The current API candidate predicts congestion five minutes ahead.', exact=False).is_visible()
+        assert "83.06%" in page.locator("#space-kpis").inner_text()
+        assert "night fallback" in page.locator("#space-kpis").inner_text()
+        page.get_by_role("tab", name="Model", exact=True).click()
+        assert "Random Forest" in page.locator("#sky-feature-desc").inner_text()
+        page.get_by_role("button", name="UrbanTwin", exact=True).click()
+        assert "Random Forest" in page.locator("#answer").inner_text()
+        assert "real-world traffic validation is pending" in page.locator("#answer").inner_text()
         page.locator("#space-showcase").scroll_into_view_if_needed()
         page.get_by_role("button", name="Show StockPredict AI").click()
         page.wait_for_function("document.querySelector('#space-title').textContent === 'STOCKPREDICT'")
@@ -90,3 +97,4 @@ try:
     print("Interactive portfolio desktop and mobile smoke checks passed")
 finally:
     server.shutdown()
+

@@ -337,7 +337,7 @@
           name: 'URBANTWIN AI',
           short: 'URBANTWIN',
           lede: 'A 3D Nagpur digital twin uniting OpenStreetMap geometry, SUMO traffic replay, and 5-minute congestion forecasting.',
-          kpis: [['2,789', 'footprints'], ['56', 'features'], ['83.86%', 'simulated test accuracy']],
+          kpis: [['2,789', 'pilot buildings'], ['56', 'features'], ['83.06%', 'seed-2027 accuracy · night fallback']],
           main: { text: 'LIVE DEMO', href: 'https://urbantwinai.samyakdhawale.me' },
           sub: { text: 'GITHUB', href: 'https://github.com/samyak1hub/UrbanTwinAI' },
           study: { text: 'CASE STUDY', href: 'https://samyak-portfolio.onrender.com/urbantwin.html' }
@@ -537,4 +537,5 @@
     }
   });
 })();
+
 
