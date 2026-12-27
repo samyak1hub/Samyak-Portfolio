@@ -25,7 +25,7 @@ try:
         assert "83.06%" in page.locator("#space-kpis").inner_text()
         assert "night fallback" in page.locator("#space-kpis").inner_text()
         page.get_by_role("tab", name="Model", exact=True).click()
-        assert "Random Forest" in page.locator("#sky-feature-desc").inner_text()
+        page.wait_for_function("document.querySelector('#sky-feature-desc').textContent.includes('Random Forest')")
         page.get_by_role("button", name="UrbanTwin", exact=True).click()
         assert "Random Forest" in page.locator("#answer").inner_text()
         assert "real-world traffic validation is pending" in page.locator("#answer").inner_text()
