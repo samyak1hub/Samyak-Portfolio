@@ -1064,8 +1064,8 @@ main,
 @media(max-width:767px) { .nav-resume { display:none; } }
 
 /* Readability and focus corrections from the accessibility audit. */
-#work .bits-expand-copy h3 { color: #f6f8fc; }
-#work .bits-expand-copy a { color: #b9d5ff; text-decoration: underline; text-underline-offset: 3px; }
+.bits-expand-copy h3 { color: #f6f8fc !important; }
+.bits-expand-copy a { color: #b9d5ff !important; text-decoration: underline; text-underline-offset: 3px; }
 .sky-story .sky-tabs { background: #1767b4; }
 .sky-story .sky-links a:not(:first-child) { background: #1767b4; }
 #archive .search-label { color: #555 !important; }
