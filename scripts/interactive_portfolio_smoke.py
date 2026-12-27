@@ -18,6 +18,10 @@ try:
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url, wait_until="domcontentloaded")
         page.get_by_role("link", name="Skip introduction").wait_for()
+        assert page.locator('.architecture-flow > li').count() == 5
+        page.get_by_text('04 / PREDICT').click()
+        assert page.locator('.architecture-flow details').nth(3).evaluate('el => el.open')
+        assert page.get_by_text('The current API candidate predicts congestion five minutes ahead.', exact=False).is_visible()
         page.locator("#space-showcase").scroll_into_view_if_needed()
         page.get_by_role("button", name="Show StockPredict AI").click()
         page.wait_for_function("document.querySelector('#space-title').textContent === 'STOCKPREDICT'")
@@ -42,6 +46,10 @@ try:
         mobile.goto(url + "#profile-intro", wait_until="domcontentloaded")
         mobile.get_by_role("button", name="Open menu").click()
         mobile.get_by_role("link", name="Résumé", exact=True).last.wait_for(state="visible")
+        assert mobile.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        mobile.get_by_role('button', name='Close menu').click()
+        mobile.get_by_text('01 / INPUT').click()
+        assert mobile.locator('.architecture-flow details').first.evaluate('el => el.open')
         assert mobile.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
         # Exercise the normal-motion sticky track; the reduced-motion smoke
         # above intentionally cannot detect overlap during scroll transitions.
