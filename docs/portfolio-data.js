@@ -56,14 +56,14 @@ window.projectInventory = [
   },
   {
     name: "Employee Management Portal",
-    description: "Employee management portal built with Java, Spring MVC, Hibernate, JSP, and MySQL.",
+    description: "Employee management portal built with Java, Spring MVC, Hibernate, JSP, and MySQL. Source is private; contact me for details.",
     tags: ["Java", "Spring MVC", "Hibernate", "JSP", "MySQL"],
-    repository: "https://github.com/samyak1hub/Employee-Management-Portal",
+    repository: "#contact",
     category: "Software engineering",
     status: "Private repository",
     relationship: "Owned project",
     featured: false,
-    source: "https://github.com/samyak1hub/Employee-Management-Portal"
+    source: "#contact"
   },
   {
     name: "Random Weather",
@@ -99,3 +99,4 @@ window.projectInventory = [
     source: "https://github.com/samyak1hub/BMI-calculator/blob/main/index.html"
   }
 ];
+

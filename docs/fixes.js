@@ -102,9 +102,11 @@
     window.addEventListener('DOMContentLoaded', () => {
       observeAll();
       ensureMobileOpenSourceLink();
+      enhanceNavigationAndSkills();
       setTimeout(() => {
         observeAll();
         ensureMobileOpenSourceLink();
+        enhanceNavigationAndSkills();
       }, 600);
       setTimeout(() => {
         settleVisibleOrAbove();
@@ -136,6 +138,31 @@
     });
     li.appendChild(a);
     processItem.after(li);
+  }
+
+  function enhanceNavigationAndSkills() {
+    // The looping technology strip duplicates the actual skill cards.
+    const loop = document.querySelector('.bits-technology-loop');
+    if (loop) loop.setAttribute('aria-hidden', 'true');
+    const list = document.querySelector('.bits-mobile-nav .sm-panel-list');
+    if (!list || list.querySelector('[data-resume-link]')) return;
+    const template = list.querySelector('li');
+    const originalLink = template?.querySelector('a');
+    if (!template || !originalLink) return;
+    const li = document.createElement('li');
+    li.className = template.className;
+    const link = document.createElement('a');
+    link.className = originalLink.className;
+    link.href = 'https://samyak-portfolio.onrender.com/resume.pdf';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.dataset.resumeLink = 'true';
+    const label = document.createElement('span');
+    label.className = 'sm-panel-itemLabel';
+    label.textContent = 'Résumé';
+    link.appendChild(label);
+    li.appendChild(link);
+    list.appendChild(li);
   }
 
   function handleAnchorJump() {
@@ -260,6 +287,21 @@
       enhanceArchiveBento();
       new MutationObserver(enhanceArchiveBento).observe(archiveGrid, { childList: true });
     }
+    // The visual archive is rendered separately from the fallback grid.
+    // Label private-source cards as contact links in both presentations.
+    const archiveSection = document.getElementById('archive');
+    const labelPrivateProject = () => {
+      archiveSection?.querySelectorAll('a[href="#contact"]').forEach(link => {
+        if (!link.querySelector('h3') || !link.textContent.includes('Employee Management Portal')) return;
+        link.removeAttribute('target');
+        const label = link.querySelector('.bits-card-link');
+        if (label && label.textContent !== 'Request project details') label.textContent = 'Request project details';
+      });
+    };
+    if (archiveSection) {
+      labelPrivateProject();
+      new MutationObserver(labelPrivateProject).observe(archiveSection, { childList: true, subtree: true });
+    }
 
     // Cursor-tracking spotlight on Technical Skills cards
     document.querySelectorAll('#about .constellation button').forEach((btn) => {
@@ -280,7 +322,7 @@
           name: 'URBANTWIN AI',
           short: 'URBANTWIN',
           lede: 'A 3D Nagpur digital twin uniting OpenStreetMap geometry, SUMO traffic replay, and 5-minute congestion forecasting.',
-          kpis: [['2,789', 'footprints'], ['56', 'features'], ['83.86%', 'test acc']],
+          kpis: [['2,789', 'footprints'], ['56', 'features'], ['83.86%', 'simulated test accuracy']],
           main: { text: 'LIVE DEMO', href: 'https://urbantwinai.samyakdhawale.me' },
           sub: { text: 'GITHUB', href: 'https://github.com/samyak1hub/UrbanTwinAI' },
           study: { text: 'CASE STUDY', href: 'https://samyak-portfolio.onrender.com/urbantwin.html' }
@@ -422,8 +464,10 @@
       });
       spaceRoot.tabIndex = -1;
       spaceRoot.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') scrollToIdx(activeIdx + 1);
-        if (e.key === 'ArrowLeft') scrollToIdx(activeIdx - 1);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          scrollToIdx(activeIdx + (e.key === 'ArrowRight' ? 1 : -1));
+        }
       });
 
       // Steady pinned portal: only switches once #work is pinned at the top of the viewport
@@ -463,3 +507,4 @@
     }
   });
 })();
+

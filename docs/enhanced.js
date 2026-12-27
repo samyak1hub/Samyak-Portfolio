@@ -52,6 +52,7 @@
         function draw(frame){
           const result=Math.round(clamp(frame,0,FRAMES-1));
           const sheet=sheets[Math.floor(result/PER_SHEET)];
+          loadSheet(result);
           if(result===lastDrawn||!sheet.complete||!sheet.naturalWidth)return;
           const tile=result%PER_SHEET;
           ctx.drawImage(sheet,(tile%4)*WIDTH,Math.floor(tile/4)*HEIGHT,WIDTH,HEIGHT,0,0,WIDTH,HEIGHT);
@@ -71,11 +72,22 @@
           if(instant||reduced){current=target;draw(current);return;}
           if(!raf)raf=requestAnimationFrame(tick);
         }
-        sheets.forEach((img,i)=>{
-          img.decoding='async';
-          img.onload=()=>{draw(current);if(current!==target&&!raf)raf=requestAnimationFrame(tick);};
-          img.src='figure-frames/sheet-'+String(i).padStart(2,'0')+'.jpg';
-        });
+        const loadSheet = frame => {
+          const i = Math.floor(frame / PER_SHEET), img = sheets[i];
+          if (!img || img.datasetRequested) return;
+          img.datasetRequested = true;
+          img.decoding = 'async';
+          img.onload = () => { draw(current); if (current !== target && !raf) raf = requestAnimationFrame(tick); };
+          img.src = 'figure-frames/sheet-' + String(i).padStart(2, '0') + '.jpg';
+        };
+        // Load the poster frame near the hero, then request other sheets only as needed.
+        const startFigure = () => loadSheet(current);
+        if ('IntersectionObserver' in window) {
+          const figureObserver = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) { startFigure(); figureObserver.disconnect(); }
+          }, { rootMargin: '300px' });
+          figureObserver.observe(hero);
+        } else startFigure();
         scrub.max=String(FRAMES-1);control.hidden=false;
         scrub.addEventListener('input',()=>go(Number(scrub.value),true));
         function fromPointer(e){
@@ -136,8 +148,8 @@
     for(let v=0;v<total;v++) {
       const r=recordFor(v),b=make('button','','cert-record'); b.type='button';b.dataset.virtual=String(v);
       b.setAttribute('aria-label',r.title+', '+r.issuer+', '+r.when);b.tabIndex=-1;styleRecord(b,r);
-      const spine=make('span','','record-spine');spine.append(make('span',r.issuer,'spine-issuer'),make('strong',r.title,'spine-title'),make('span',r.when,'spine-date'));
-      const front=make('span','','record-cover');fillCover(front,r);b.append(spine,front);cards.push(b);stage.append(b);
+      const spine=make('span','','record-spine');spine.setAttribute('aria-hidden','true');spine.append(make('span',r.issuer,'spine-issuer'),make('strong',r.title,'spine-title'),make('span',r.when,'spine-date'));
+      const front=make('span','','record-cover');front.setAttribute('aria-hidden','true');fillCover(front,r);b.append(spine,front);cards.push(b);stage.append(b);
 
     }
     records.forEach((r,i)=>{const dot=make('button');dot.type='button';dot.setAttribute('aria-label','Select '+r.title);dot.addEventListener('click',()=>setNearest(i,records.length));dots.append(dot);dotButtons.push(dot);});
@@ -400,3 +412,4 @@ void main(){float a=alpha;if(uDots>.5){vec2 d=gl_PointCoord*2.-1.;a*=exp(-dot(d,
   canvas.addEventListener('webglcontextrestored',()=>{useGL=setupGL();size();});
   window.addEventListener('resize',configure,{passive:true});configure();
 })();
+

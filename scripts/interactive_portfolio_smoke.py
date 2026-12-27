@@ -1,0 +1,41 @@
+"""Browser smoke tests for the GitHub Pages interactive portfolio."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1] / "docs"
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(ROOT)))
+Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/"
+try:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(url, wait_until="domcontentloaded")
+        page.get_by_role("link", name="Skip introduction").wait_for()
+        page.locator("#space-showcase").scroll_into_view_if_needed()
+        page.get_by_role("button", name="Show StockPredict AI").click()
+        page.wait_for_function("document.querySelector('#space-title').textContent === 'STOCKPREDICT'")
+        page.get_by_role("button", name="Take one step").click()
+        assert page.locator("#loss").inner_text() == "Loss: 5.76"
+        page.get_by_text("View credentials as a simple list").click()
+        assert page.get_by_text("ROCm Certified Associate — AMD AI Academy, Nov 2026").is_visible()
+        page.get_by_role("button", name="View credential details").click()
+        assert page.locator("#credential-detail").evaluate("el => el.open")
+        page.get_by_role("button", name="Close credential details").click()
+        assert page.locator("#archive-grid a[href='#contact']").count() == 1
+        assert page.locator("#repo-list a[href='#contact']").count() == 0
+        assert not errors, errors
+        mobile = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+        mobile.goto(url + "#profile-intro", wait_until="domcontentloaded")
+        mobile.get_by_role("button", name="Open menu").click()
+        mobile.get_by_role("link", name="Résumé", exact=True).last.wait_for(state="visible")
+        assert mobile.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        browser.close()
+    print("Interactive portfolio desktop and mobile smoke checks passed")
+finally:
+    server.shutdown()
