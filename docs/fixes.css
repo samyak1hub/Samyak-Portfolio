@@ -1062,3 +1062,13 @@ main,
 .nav-resume { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border:1px solid #c9cdda; border-radius:999px; color:#17213a; background:#fff; text-decoration:none; white-space:nowrap; font:500 14px system-ui,sans-serif; }
 .nav-resume:focus-visible { outline:3px solid #244cc4; outline-offset:3px; }
 @media(max-width:767px) { .nav-resume { display:none; } }
+
+/* Readability and focus corrections from the accessibility audit. */
+#work .bits-expand-copy h3 { color: #f6f8fc; }
+#work .bits-expand-copy a { color: #b9d5ff; text-decoration: underline; text-underline-offset: 3px; }
+.sky-story .sky-tabs { background: #1767b4; }
+.sky-story .sky-links a:not(:first-child) { background: #1767b4; }
+#archive .search-label { color: #555 !important; }
+#archive .search-label input#search:focus-visible { outline: 3px solid #244cc4 !important; outline-offset: 3px; }
+#roadmap .roadmap article small { color: #536fc0 !important; }
+.os-evaluation a, #tools .tool-card > a { text-decoration: underline; text-underline-offset: 3px; }

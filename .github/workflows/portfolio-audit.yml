@@ -21,7 +21,8 @@ jobs:
       - run: npm install --no-save axe-core@4.10.3 lighthouse@12.8.2
       - name: Audit public links and accessibility
         run: python scripts/portfolio_audit.py
-      - name: Measure live mobile performance
+      - name: Measure mobile performance on the checked-out build
         run: |
-          npx lighthouse https://samyak1hub.github.io/Samyak-Portfolio/ --chrome-flags='--headless --no-sandbox' --only-categories=performance,accessibility --output=json --output-path=/tmp/lighthouse.json
+          python -m http.server 8765 --directory docs >/tmp/portfolio-server.log 2>&1 &
+          npx lighthouse http://127.0.0.1:8765/ --chrome-flags='--headless --no-sandbox' --only-categories=performance,accessibility --output=json --output-path=/tmp/lighthouse.json
           node -e 'const r=require("/tmp/lighthouse.json"); console.log(JSON.stringify({performance:r.categories.performance.score, accessibility:r.categories.accessibility.score, metrics:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index"].map(k=>[k,r.audits[k]?.displayValue])), opportunities:Object.values(r.audits).filter(x=>x.details?.type==="opportunity"&&x.score!==1).map(x=>({title:x.title,display:x.displayValue})).slice(0,10)}))'
