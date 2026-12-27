@@ -16,8 +16,8 @@
         "urbantwinai",
         "urbantwin"
       ],
-      "terms": "urban traffic city nagpur sumo lightgbm congestion maplibre geospatial simulation",
-      "answer": "UrbanTwin AI combines OpenStreetMap building footprints, SUMO traffic replay and lagged traffic features with LightGBM to predict congestion five minutes ahead. FastAPI and React serve the interactive city interface. The portfolio documents 2,789 building footprints and 56 model features. The model uses simulation data; real-world traffic validation is pending.",
+      "terms": "urban traffic city nagpur sumo random forest lightgbm congestion maplibre geospatial simulation",
+      "answer": "UrbanTwin AI combines OpenStreetMap geometry, SUMO traffic replay and lagged traffic features. The repository’s current API candidate is a Random Forest model forecasting congestion five minutes ahead, with a persistence fallback for low-score night predictions. Its seed-2027 simulation evaluation reports 83.06% accuracy and 67.09% macro F1; that seed was inspected before the fallback policy was selected. The model has 56 features. The central Nagpur pilot dataset documents 2,789 buildings. Real-world forecasting accuracy is not established, and real-world traffic validation is pending.",
       "kind": "featured"
     },
     {
@@ -272,3 +272,4 @@
     return result(ranked.slice(0, multiple ? 2 : 1));
   };
 })();
+
