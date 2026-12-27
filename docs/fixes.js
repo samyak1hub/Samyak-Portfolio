@@ -153,7 +153,7 @@
     li.className = template.className;
     const link = document.createElement('a');
     link.className = originalLink.className;
-    link.href = 'https://samyak-portfolio.onrender.com/resume.pdf';
+    link.href = 'resume.pdf';
     link.target = '_blank';
     link.rel = 'noopener';
     link.dataset.resumeLink = 'true';

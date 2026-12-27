@@ -1,0 +1,28 @@
+name: Portfolio audit
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - run: npm install --no-save axe-core@4.10.3 lighthouse@12.8.2
+      - name: Audit public links and accessibility
+        run: python scripts/portfolio_audit.py
+      - name: Measure mobile performance on the checked-out build
+        run: |
+          python -m http.server 8765 --directory docs >/tmp/portfolio-server.log 2>&1 &
+          npx lighthouse http://127.0.0.1:8765/ --chrome-flags='--headless --no-sandbox' --only-categories=performance,accessibility --output=json --output-path=/tmp/lighthouse.json
+          node -e 'const r=require("/tmp/lighthouse.json"); console.log(JSON.stringify({performance:r.categories.performance.score, accessibility:r.categories.accessibility.score, metrics:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index"].map(k=>[k,r.audits[k]?.displayValue])), opportunities:Object.values(r.audits).filter(x=>x.details?.type==="opportunity"&&x.score!==1).map(x=>({title:x.title,display:x.displayValue})).slice(0,10)}))'
