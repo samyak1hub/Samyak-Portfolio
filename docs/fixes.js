@@ -313,6 +313,21 @@
     });
 
     // SpaceEdu original planet layout + smooth physical glide switcher (#work)
+    // The expanding UrbanTwin preview needs its own document flow after the
+    // entire sticky showcase, not inside the planet scroll track.
+    const workTrack = document.getElementById('work');
+    if (workTrack) {
+      const movePreview = () => {
+        const preview = workTrack.querySelector(':scope > .bits-expand-host');
+        if (!preview) return false;
+        workTrack.insertAdjacentElement('afterend', preview);
+        return true;
+      };
+      if (!movePreview()) {
+        const observer = new MutationObserver(() => { if (movePreview()) observer.disconnect(); });
+        observer.observe(workTrack, { childList: true });
+      }
+    }
     const spaceRoot = document.getElementById('space-showcase');
     if (spaceRoot) {
       const ORDER = ['urban', 'stock', 'haqbol'];
@@ -362,7 +377,7 @@
       const mainCta = document.getElementById('space-main-cta');
       const subCta = document.getElementById('space-sub-cta');
       const studyCta = document.getElementById('space-study-cta');
-      let activeIdx = 0;
+      let activeIdx = 0, copyTimer = 0, programmaticTarget = null, scrollTimer = 0;
 
       const setLink = (el, cfg) => {
         if (!el) return;
@@ -379,6 +394,7 @@
         nextIdx = (nextIdx + ORDER.length) % ORDER.length;
         if (nextIdx === activeIdx) return;
         activeIdx = nextIdx;
+        clearTimeout(copyTimer);
         const centerId = ORDER[activeIdx];
         const rightId = ORDER[(activeIdx + 1) % ORDER.length];
         const leftId = ORDER[(activeIdx + 2) % ORDER.length];
@@ -425,7 +441,7 @@
         if (copyInner) copyInner.classList.add('is-fading');
         if (labelL) labelL.classList.add('is-fading');
         if (labelR) labelR.classList.add('is-fading');
-        window.setTimeout(() => {
+        copyTimer = window.setTimeout(() => {
           applyCopy();
           if (copyInner) copyInner.classList.remove('is-fading');
           if (labelL) labelL.classList.remove('is-fading');
@@ -445,6 +461,9 @@
           if (span > 40) {
             const stops = [0.08, 0.5, 0.92];
             const top = workSection.getBoundingClientRect().top + window.scrollY + span * stops[idx];
+            programmaticTarget = top;
+            clearTimeout(scrollTimer);
+            scrollTimer = window.setTimeout(() => { programmaticTarget = null; }, 2000);
             window.scrollTo({ top, behavior: 'smooth' });
           }
         }
@@ -477,6 +496,13 @@
           rafPending = false;
           const span = workSection.offsetHeight - window.innerHeight;
           if (span <= 20) return;
+          if (programmaticTarget !== null) {
+            if (Math.abs(window.scrollY - programmaticTarget) < 3) {
+              programmaticTarget = null;
+              clearTimeout(scrollTimer);
+            }
+            return;
+          }
           const rect = workSection.getBoundingClientRect();
           // Stays firmly on Earth (0) until the portal reaches top: 0
           const p = Math.max(0, Math.min(1, -rect.top / span));
@@ -493,6 +519,10 @@
         window.addEventListener('resize', onScroll, { passive: true });
         syncFromScroll();
       }
+      // A new gesture always takes control back from programmatic scrolling.
+      const cancelProgrammaticScroll = () => { programmaticTarget = null; clearTimeout(scrollTimer); };
+      window.addEventListener('wheel', cancelProgrammaticScroll, { passive: true });
+      window.addEventListener('touchstart', cancelProgrammaticScroll, { passive: true });
       // Touch swipe support on mobile
       let touchStartX = null;
       spaceRoot.addEventListener('touchstart', (e) => {
@@ -502,7 +532,7 @@
         if (touchStartX === null || !e.changedTouches.length) return;
         const dx = e.changedTouches[0].clientX - touchStartX;
         touchStartX = null;
-        if (Math.abs(dx) > 48) go(activeIdx + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 48) scrollToIdx(activeIdx + (dx < 0 ? 1 : -1));
       }, { passive: true });
     }
   });

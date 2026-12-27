@@ -43,6 +43,41 @@ try:
         mobile.get_by_role("button", name="Open menu").click()
         mobile.get_by_role("link", name="Résumé", exact=True).last.wait_for(state="visible")
         assert mobile.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        # Exercise the normal-motion sticky track; the reduced-motion smoke
+        # above intentionally cannot detect overlap during scroll transitions.
+        for width, height in [(1440, 900), (390, 844)]:
+            motion = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="no-preference")
+            motion_errors = []
+            motion.on("pageerror", lambda error: motion_errors.append(str(error)))
+            motion.goto(url, wait_until="domcontentloaded")
+            motion.wait_for_function("document.querySelector('main > .bits-expand-host') !== null")
+            def scroll_track(progress):
+                motion.evaluate("""p => {
+                  const work = document.querySelector('#work');
+                  const y = work.getBoundingClientRect().top + window.scrollY;
+                  window.scrollTo({top: y + (work.offsetHeight - innerHeight) * p, behavior: 'instant'});
+                }""", progress)
+            for progress, title in [(0.05, 'URBANTWIN AI'), (0.5, 'STOCKPREDICT'), (0.95, 'HAQBOL'), (0.5, 'STOCKPREDICT'), (0.05, 'URBANTWIN AI')]:
+                scroll_track(progress)
+                motion.wait_for_function("expected => document.querySelector('#space-title').textContent === expected", arg=title)
+                geometry = motion.evaluate("""() => {
+                  const w = document.querySelector('#work').getBoundingClientRect();
+                  const p = document.querySelector('.bits-expand-host').getBoundingClientRect();
+                  const point = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+                  return {workBottom: w.bottom, previewTop: p.top,
+                          obstructed: !!point?.closest('.bits-expand-host')};
+                }""")
+                assert geometry['previewTop'] >= geometry['workBottom'] - 1, geometry
+                assert not geometry['obstructed'], geometry
+            # Clicking a destination should not be overwritten by intermediate
+            # scroll events while the browser animates to the selected planet.
+            motion.locator('#space-showcase [data-step="2"]').click()
+            motion.wait_for_function("document.querySelector('#space-title').textContent === 'HAQBOL'")
+            motion.wait_for_timeout(2300)
+            assert motion.locator('#space-title').inner_text() == 'HAQBOL'
+            assert 'left' in motion.locator('.space-planet-node').first.evaluate("el => getComputedStyle(el).transitionProperty")
+            assert not motion_errors, motion_errors
+            motion.close()
         browser.close()
     print("Interactive portfolio desktop and mobile smoke checks passed")
 finally:
