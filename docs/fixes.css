@@ -1115,3 +1115,12 @@ main > .bits-expand-host .bits-expand-copy { margin-bottom: 18px; }
   .architecture-flow li { position: relative; }
   .architecture-flow li:not(:last-child)::after { content: '→'; position: absolute; z-index: 1; top: 50%; right: -12px; transform: translate(50%, -50%); color: #24589a; background: #f4f7fa; font-size: 16px; }
 }
+
+/* Expandable experience details use the existing timeline grid and typography. */
+#about .timeline article .experience-details{grid-column:2;min-width:0;margin-top:8px;color:#34445d;font-size:.9rem;line-height:1.5}
+#about .experience-details summary{display:list-item;min-height:44px;padding:10px 0;cursor:pointer;color:#204b9b;font-weight:600}
+#about .experience-details summary:focus-visible{outline:3px solid #24589a;outline-offset:3px;border-radius:3px}
+#about .experience-details ul{margin:0 0 8px;padding-left:20px;color:#515c70}
+#about .experience-details li+li{margin-top:5px}
+#about .timeline article .experience-details .experience-note{font-size:.85rem;margin:0;color:#515c70}
+@media(max-width:650px){#about .timeline article .experience-details{grid-column:1;grid-row:auto}}
