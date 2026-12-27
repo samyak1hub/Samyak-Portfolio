@@ -394,50 +394,61 @@
       if (labelL) labelL.dataset.idx = '2';
       if (labelR) labelR.dataset.idx = '1';
 
+      const workSection = document.getElementById('work');
+      const scrollToIdx = (idx) => {
+        idx = (idx + ORDER.length) % ORDER.length;
+        go(idx);
+        if (workSection && !reduced) {
+          const span = Math.max(0, workSection.offsetHeight - window.innerHeight);
+          if (span > 40) {
+            const stops = [0.08, 0.5, 0.92];
+            const top = workSection.getBoundingClientRect().top + window.scrollY + span * stops[idx];
+            window.scrollTo({ top, behavior: 'smooth' });
+          }
+        }
+      };
+
       nodes.forEach((node) => {
         node.addEventListener('click', () => {
           const idx = ORDER.indexOf(node.dataset.project);
-          if (idx !== -1 && idx !== activeIdx) go(idx);
+          if (idx !== -1 && idx !== activeIdx) scrollToIdx(idx);
         });
       });
       [labelL, labelR].forEach((lbl) => {
-        if (lbl) lbl.addEventListener('click', () => go(Number(lbl.dataset.idx)));
+        if (lbl) lbl.addEventListener('click', () => scrollToIdx(Number(lbl.dataset.idx)));
       });
       stepBtns.forEach((btn) => {
-        btn.addEventListener('click', () => go(Number(btn.dataset.step)));
+        btn.addEventListener('click', () => scrollToIdx(Number(btn.dataset.step)));
       });
       spaceRoot.tabIndex = -1;
       spaceRoot.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') go(activeIdx + 1);
-        if (e.key === 'ArrowLeft') go(activeIdx - 1);
+        if (e.key === 'ArrowRight') scrollToIdx(activeIdx + 1);
+        if (e.key === 'ArrowLeft') scrollToIdx(activeIdx - 1);
       });
-      // Mouse-wheel planet switching (only when the stage is actually in view; releases cleanly at edges)
-      let wheelLock = false;
-      spaceRoot.addEventListener('wheel', (e) => {
-        if (reduced || Math.abs(e.deltaY) < 24) return;
-        const rect = spaceRoot.getBoundingClientRect();
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        const visible = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
-        const stageVisibleRatio = visible / Math.max(1, Math.min(rect.height, vh));
-        // Don't hijack scroll while only a sliver of #work is on screen
-        if (stageVisibleRatio < 0.85) return;
 
-        const dir = e.deltaY > 0 ? 1 : -1;
-        if (dir > 0 && rect.top > 90) return;
-        if (dir < 0 && rect.bottom < vh - 90) return;
-
-        const nextIdx = activeIdx + dir;
-        if (nextIdx < 0 || nextIdx >= ORDER.length) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (wheelLock) return;
-        wheelLock = true;
-        if (Math.abs(rect.top) > 40) {
-          spaceRoot.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        go(nextIdx);
-        window.setTimeout(() => { wheelLock = false; }, 850);
-      }, { passive: false });
+      // Steady pinned portal: only switches once #work is pinned at the top of the viewport
+      if (workSection && !reduced) {
+        let rafPending = false;
+        const syncFromScroll = () => {
+          rafPending = false;
+          const span = workSection.offsetHeight - window.innerHeight;
+          if (span <= 20) return;
+          const rect = workSection.getBoundingClientRect();
+          // Stays firmly on Earth (0) until the portal reaches top: 0
+          const p = Math.max(0, Math.min(1, -rect.top / span));
+          const targetIdx = p < 0.33 ? 0 : p < 0.67 ? 1 : 2;
+          if (targetIdx !== activeIdx) go(targetIdx);
+        };
+        const onScroll = () => {
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(syncFromScroll);
+          }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        syncFromScroll();
+      }
       // Touch swipe support on mobile
       let touchStartX = null;
       spaceRoot.addEventListener('touchstart', (e) => {
