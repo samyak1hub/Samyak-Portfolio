@@ -6,6 +6,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1] / "docs"
+assert (ROOT / "resume.pdf").read_bytes() == (ROOT.parent / "public" / "resume.pdf").read_bytes(), "Public résumé copies are out of sync"
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(ROOT)))
 Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/"
