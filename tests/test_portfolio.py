@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 import app as portfolio
+from admin_auth import make_hash
 
 class PortfolioTests(unittest.TestCase):
     def setUp(self):
@@ -47,11 +48,11 @@ class PortfolioTests(unittest.TestCase):
         self.assertTrue(response.json()["saved"])
 
     def test_admin_requires_secret(self):
-        with patch.dict(os.environ, {"ADMIN_PASSWORD":""}):
+        with patch.dict(os.environ, {"ADMIN_PASSWORD_HASH":""}):
             self.assertEqual(self.client.get("/api/admin/messages", auth=("admin","wrong")).status_code,401)
 
     def test_admin_analytics(self):
-        with patch.dict(os.environ, {"ADMIN_PASSWORD":"test-secret"}):
+        with patch.dict(os.environ, {"ADMIN_PASSWORD_HASH":make_hash("test-secret")}):
             for path in ("/admin", "/admin.html", "/api/admin/analytics"):
                 self.assertEqual(self.client.get(path).status_code, 401)
             auth = ("admin", "test-secret")

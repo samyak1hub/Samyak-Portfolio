@@ -6,6 +6,12 @@ __pycache__
 .env
 .venv
 *.db
-*.db-*
 tests
 scripts
+.env.*
+*.pem
+*.key
+*.db-*
+*.sqlite*
+*.bak
+*.log

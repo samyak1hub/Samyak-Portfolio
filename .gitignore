@@ -2,3 +2,10 @@ __pycache__/
 *.db
 .env
 .venv/
+.env.*
+*.pem
+*.key
+*.db-*
+*.sqlite*
+*.bak
+*.log

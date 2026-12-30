@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 import app as portfolio
+from admin_auth import make_hash
 from security_controls import BoundedRateLimiter
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ class SecurityTests(unittest.TestCase):
         self.assertFalse((ROOT/'public'/'admin.html').exists())
         self.assertTrue((ROOT/'private'/'admin.html').is_file())
         self.assertIn('COPY private private', (ROOT/'Dockerfile').read_text())
-        with patch.dict(os.environ, {'ADMIN_PASSWORD': 'example-test-only'}):
+        with patch.dict(os.environ, {'ADMIN_PASSWORD_HASH': make_hash('example-test-only')}):
             for path in ('/admin', '/admin.html', '/api/admin/messages', '/api/admin/analytics'):
                 result = self.client.get(path)
                 self.assertEqual(result.status_code, 401, path)
@@ -91,7 +92,7 @@ class SecurityTests(unittest.TestCase):
     def test_page_script_hashes_allow_all_reviewed_scripts_only(self):
         pages = [(('/' if p.name=='index.html' else '/'+p.name), (ROOT/'docs'/'index.html' if p.name=='index.html' else p)) for p in sorted((ROOT/'public').glob('*.html'))]
         pages.append(('/admin',ROOT/'private'/'admin.html'))
-        with patch.dict(os.environ, {'ADMIN_PASSWORD':'example-test-only'}):
+        with patch.dict(os.environ, {'ADMIN_PASSWORD_HASH':make_hash('example-test-only')}):
             for path, file in pages:
                 with self.subTest(path=path):
                     markup = file.read_text(encoding='utf-8')
