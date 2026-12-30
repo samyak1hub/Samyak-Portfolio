@@ -1,12 +1,24 @@
 /* Match the navigation to the dragon scene, including the animated menu. */
 html body header.nav.nav-enhanced {
-  background:#17120ff7!important;
-  border-bottom:1px solid #f6b07042!important;
-  box-shadow:0 4px 24px #10070322!important;
+  background:rgba(15,14,16,.86)!important;
+  backdrop-filter:blur(22px) saturate(135%);
+  -webkit-backdrop-filter:blur(22px) saturate(135%);
+  border-bottom:1px solid #ffffff21!important;
+  box-shadow:0 4px 24px #10070312!important;
   font-family:Geist,"Hanken Grotesk",system-ui,sans-serif;
 }
-header.nav .brand .brand-dot{color:#ff995d!important}
-header.nav .brand span:first-child{box-shadow:inset 0 1px #ffc89470}
+header.nav.nav-enhanced .brand{
+  display:inline-flex;align-items:center;gap:9px;font-size:18px!important;
+  letter-spacing:-.045em;font-weight:650;min-height:44px
+}
+header.nav .brand svg{width:35px;height:32px}
+@media(min-width:1001px){
+  header.nav.bits-nav-ready .bits-desktop-nav{
+    position:absolute;left:50%;transform:translateX(-50%);width:max-content;
+  }
+  header.nav.bits-nav-ready .nav-resume{margin-left:auto}
+  header.nav.bits-nav-ready{gap:12px;padding-inline:max(4%,calc((100% - 1520px)/2))}
+}
 header.nav .pill-nav{
   --pn-surface:transparent!important;
   --pn-tile:transparent!important;
@@ -30,27 +42,33 @@ header.nav .bits-desktop-nav .pill-nav a{
   color:#ecddd1!important;font-weight:500;
 }
 header.nav .bits-desktop-nav .pill-nav a[aria-current]{
-  color:#ffc296!important;background:#ff9d541c!important;
-  box-shadow:inset 0 0 0 1px #ffac6945!important
+  color:#ffc296!important;background:transparent!important;
+  box-shadow:none!important
 }
 html body header.nav.nav-enhanced:not(.nav-open) a.nav-resume{
   display:inline-flex!important;align-items:center;justify-content:center;
-  gap:8px;background:#ffd1a8!important;color:#26150c!important;
+  gap:8px;background:#ffe3c8!important;color:#26150c!important;
   font:650 14px/1 system-ui,sans-serif;padding:0 18px!important;
-  border:0!important;min-height:42px;border-radius:50px;white-space:nowrap
+  border:0!important;min-height:40px;border-radius:50px;white-space:nowrap
+}
+header.nav .pill-nav__item[aria-current] .pill-nav__face{
+  border-bottom:2px solid #ffad72;padding:5px 0 3px
 }
 header.nav .nav-resume svg{width:15px;height:15px}
 html body header.nav.nav-enhanced:not(.nav-open) a.back{
-  background:transparent!important;border:0!important;color:#eddaca!important;
-  font:500 14px/1 system-ui,sans-serif;padding:12px 0!important
+  align-items:center;justify-content:center;width:40px;height:40px;border-radius:100%;
+  background:#ffffff09!important;border:1px solid #ffffff32!important;color:#eddaca!important;
+  font:500 14px/1 system-ui,sans-serif;padding:0!important;display:inline-flex
 }
-header.nav .back svg{width:15px;height:15px;vertical-align:middle;margin-right:5px}
+header.nav .back svg{width:15px;height:15px;vertical-align:middle;margin-right:0}
 header.nav a:focus-visible,header.nav button:focus-visible{outline:2px solid #ffb477!important;outline-offset:3px}
 header.nav :is(.nav-resume,.back):hover{filter:brightness(1.14)}
 #progress{background:#ff9c5c!important}
 @media(max-width:1000px){
-  header.nav.bits-nav-ready .bits-mobile-nav{margin-left:0!important;flex:0 0 76px}
+  header.nav.bits-nav-ready .bits-mobile-nav{margin-left:0!important}
   header.nav.bits-nav-ready .brand{margin-right:auto}
+  header.nav.bits-nav-ready{gap:8px}
+  header.nav.bits-nav-ready .bits-mobile-nav{flex:0 0 72px!important}
   header.nav.bits-nav-ready .back{display:none!important}
   html body header.nav.nav-enhanced:not(.nav-open) a.nav-resume{min-height:38px;font-size:13px;padding:0 13px!important}
   header.nav .bits-mobile-nav .staggered-menu-panel{background:#1c1511!important;overflow-y:auto;overscroll-behavior:contain;padding:80px 26px 40px!important}
@@ -62,9 +80,12 @@ header.nav :is(.nav-resume,.back):hover{filter:brightness(1.14)}
   header.nav .bits-mobile-nav .sm-toggle{min-width:72px;min-height:44px}
 }
 @media(max-width:370px){
-  header.nav .nav-resume svg{display:none}
+  header.nav .pill-nav__item[aria-current] .pill-nav__face{
+  border-bottom:2px solid #ffad72;padding:5px 0 3px
+}
+header.nav .nav-resume svg{display:none}
   header.nav.bits-nav-ready .brand{font-size:14px!important;gap:4px}
-  header.nav.bits-nav-ready .bits-mobile-nav{flex-basis:66px}
+  header.nav.bits-nav-ready .bits-mobile-nav{flex-basis:66px!important}
 }
 @media(max-width:1000px){
   /* Keep the open menu in view even while scrolling out of the dragon scene. */
