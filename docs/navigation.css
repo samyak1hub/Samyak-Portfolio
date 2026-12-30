@@ -1,0 +1,81 @@
+/* Match the navigation to the dragon scene, including the animated menu. */
+html body header.nav.nav-enhanced {
+  background:#17120ff7!important;
+  border-bottom:1px solid #f6b07042!important;
+  box-shadow:0 4px 24px #10070322!important;
+  font-family:Geist,"Hanken Grotesk",system-ui,sans-serif;
+}
+header.nav .brand .brand-dot{color:#ff995d!important}
+header.nav .brand span:first-child{box-shadow:inset 0 1px #ffc89470}
+header.nav .pill-nav{
+  --pn-surface:transparent!important;
+  --pn-tile:transparent!important;
+  --pn-tile-rim:none!important;
+  --pn-edge:transparent!important;
+  --pn-rim:transparent!important;
+  --pn-text:#e7d9cf!important;
+  --pn-strong:#fff3e8!important;
+  --pn-pill:#553224!important;
+  --pn-pill-ink:#ffdcbd!important;
+  --pn-pill-shadow:none!important;
+  --pn-ring:#ffb378!important;
+  --pn-dot:transparent!important;
+  --pn-h:46px!important;
+  --pn-inner:42px!important;
+  --pn-item-gap:4px;
+  color:#f2e2d7!important
+}
+header.nav .bits-desktop-nav .pill-nav a{
+  padding-inline:clamp(10px,1vw,18px)!important;
+  color:#ecddd1!important;font-weight:500;
+}
+header.nav .bits-desktop-nav .pill-nav a[aria-current]{
+  color:#ffc296!important;background:#ff9d541c!important;
+  box-shadow:inset 0 0 0 1px #ffac6945!important
+}
+html body header.nav.nav-enhanced:not(.nav-open) a.nav-resume{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  gap:8px;background:#ffd1a8!important;color:#26150c!important;
+  font:650 14px/1 system-ui,sans-serif;padding:0 18px!important;
+  border:0!important;min-height:42px;border-radius:50px;white-space:nowrap
+}
+header.nav .nav-resume svg{width:15px;height:15px}
+html body header.nav.nav-enhanced:not(.nav-open) a.back{
+  background:transparent!important;border:0!important;color:#eddaca!important;
+  font:500 14px/1 system-ui,sans-serif;padding:12px 0!important
+}
+header.nav .back svg{width:15px;height:15px;vertical-align:middle;margin-right:5px}
+header.nav a:focus-visible,header.nav button:focus-visible{outline:2px solid #ffb477!important;outline-offset:3px}
+header.nav :is(.nav-resume,.back):hover{filter:brightness(1.14)}
+#progress{background:#ff9c5c!important}
+@media(max-width:1000px){
+  header.nav.bits-nav-ready .bits-mobile-nav{margin-left:0!important;flex:0 0 76px}
+  header.nav.bits-nav-ready .brand{margin-right:auto}
+  header.nav.bits-nav-ready .back{display:none!important}
+  html body header.nav.nav-enhanced:not(.nav-open) a.nav-resume{min-height:38px;font-size:13px;padding:0 13px!important}
+  header.nav .bits-mobile-nav .staggered-menu-panel{background:#1c1511!important;overflow-y:auto;overscroll-behavior:contain;padding:80px 26px 40px!important}
+  header.nav .bits-mobile-nav .sm-prelayers>*{background:#934520!important}
+  header.nav .bits-mobile-nav :is(.sm-toggle,.sm-panel-item){color:#ffeada!important}
+  header.nav .bits-mobile-nav .sm-panel-item{font-size:clamp(21px,3.75svh,33px)!important}
+  header.nav .bits-mobile-nav .sm-panel-item:hover{color:#ffad72!important}
+  header.nav .bits-mobile-nav .sm-icon-line{background:#ffc494!important}
+  header.nav .bits-mobile-nav .sm-toggle{min-width:72px;min-height:44px}
+}
+@media(max-width:370px){
+  header.nav .nav-resume svg{display:none}
+  header.nav.bits-nav-ready .brand{font-size:14px!important;gap:4px}
+  header.nav.bits-nav-ready .bits-mobile-nav{flex-basis:66px}
+}
+@media(max-width:1000px){
+  /* Keep the open menu in view even while scrolling out of the dragon scene. */
+  header.nav:has(.staggered-menu-wrapper[data-open]){
+    position:fixed;inset:0 0 auto;width:100%;z-index:100;
+  }
+  .dragon-opening:has(+header.nav .staggered-menu-wrapper[data-open]){
+    margin-bottom:72px;
+  }
+  header.nav .bits-mobile-nav .staggered-menu-panel{max-height:100dvh}
+}
+@media(max-width:767px){
+  .dragon-opening:has(+header.nav .staggered-menu-wrapper[data-open]){margin-bottom:64px}
+}
