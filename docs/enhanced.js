@@ -41,8 +41,8 @@
       // Never leave controls hidden if the hero is skipped via a deep link.
       setTimeout(()=>actions.classList.remove('is-entering'),12000);
     }
-    const canvas=$('#reference-figure'), scrub=$('#figure-scrub'), control=$('#figure-controls');
-    if(canvas && scrub && control){
+    const canvas=$('#reference-figure');
+    if(canvas){
       // Exact source frames, decoded as ordinary images rather than network video seeks.
       const ctx=canvas.getContext('2d',{alpha:false});
       if(ctx){
@@ -68,7 +68,7 @@
           if(current!==target)raf=requestAnimationFrame(tick);
         }
         function go(frame,instant=false){
-          target=clamp(frame,0,FRAMES-1);scrub.value=String(Math.round(target));
+          target=clamp(frame,0,FRAMES-1);
           if(instant||reduced){current=target;draw(current);return;}
           if(!raf)raf=requestAnimationFrame(tick);
         }
@@ -88,11 +88,9 @@
           }, { rootMargin: '300px' });
           figureObserver.observe(hero);
         } else startFigure();
-        scrub.max=String(FRAMES-1);control.hidden=false;
-        scrub.addEventListener('input',()=>go(Number(scrub.value),true));
         function fromPointer(e){
           const rect=hero.getBoundingClientRect();
-          if(e.clientY<rect.top||e.clientY>rect.bottom||e.target?.closest?.('#figure-controls'))return;
+          if(e.clientY<rect.top||e.clientY>rect.bottom)return;
           go((e.clientX-rect.left)/Math.max(1,rect.width)*(FRAMES-1));
         }
         // No pointer-capability query: hybrid devices and embedded browsers work too.
@@ -101,7 +99,7 @@
           fromPointer(e);
         },{passive:true});
         hero.addEventListener('pointerdown',e=>{
-          if(e.target?.closest?.('a,button,input,#figure-controls'))return;
+          if(e.target?.closest?.('a,button,input'))return;
           if(e.pointerType==='touch'){touchId=e.pointerId;fromPointer(e);}
         },{passive:true});
         const endTouch=e=>{if(e.pointerId===touchId)touchId=null;};
