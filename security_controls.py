@@ -81,6 +81,8 @@ def load_page_script_hashes(root: Path):
 
 
 def security_headers(response, *, admin=False, script_hashes=(), same_origin_frame=False):
+    response.headers['Strict-Transport-Security'] = 'max-age=31536000'
+    response.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
     if admin:
         response.headers['Cache-Control'] = 'no-store'
         response.headers['X-Robots-Tag'] = 'noindex'

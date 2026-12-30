@@ -5,7 +5,7 @@ A personal engineering website featuring three real-world project case studies: 
 ## Quick start
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.lock
 uvicorn app:app --reload
 ```
 
@@ -24,13 +24,13 @@ This repository includes a Dockerfile. Create a Render **Web Service** connected
 
 For a production enquiry form, configure:
 
-- `ADMIN_PASSWORD`: a long, randomly generated secret in your hosting environment. Never commit it.
+- `ADMIN_PASSWORD_HASH`: run `python admin_auth.py` locally with a unique password from a password manager. Save only the printed scrypt record in Render before deploying. Remove the obsolete `ADMIN_PASSWORD` variable once migrated. Never commit it.
 - `PORTFOLIO_DB`: location of a persistent SQLite database, such as `/data/messages.db`. The current Docker image defaults to `/data/messages.db`.
 - A **persistent disk** mounted at `/data` with a hosting plan that supports disks. Without this, stored enquiries can be lost across redeployments or restarts.
 
 On hosting tiers that do not support persistent disks, **disable the contact form or use the visible email link** instead of relying on temporary SQLite storage. The app does **not** email messages.
 
-The private `/api/admin/messages` endpoint requires HTTP Basic username `admin` and the configured `ADMIN_PASSWORD`; use it over HTTPS only. The app has in-process rate limiting and basic request validation, but it is not a substitute for production-grade spam controls, a trusted reverse-proxy configuration, monitoring, and security review.
+The private `/api/admin/messages` endpoint requires HTTP Basic username `admin` and the original password used to generate `ADMIN_PASSWORD_HASH`; use it over HTTPS only. The app has in-process rate limiting and basic request validation, but it is not a substitute for production-grade spam controls, a trusted reverse-proxy configuration, monitoring, and security review.
 
 Before publishing any revision, review `public/resume.pdf` for personal information and verify public career claims. The public copy uses the existing professional contact email and LinkedIn; do not include personal phone numbers, private offer letters, donor information or raw internship submissions.
 
@@ -54,11 +54,11 @@ The project FAQ assistant is deterministic, **not generative AI**. Traffic model
 
 
 ## Private administration
-Set a strong unique ADMIN_PASSWORD environment variable in Render. Visit /admin over HTTPS and authenticate with username admin. Without the secret, access is disabled. The dashboard shows aggregate UTC page counts for the last 30 days, recent enquiries and on-demand health checks. Counts include bots and refreshes, honor DNT/GPC, and store no IP addresses or cookies in the analytics table. Free Render storage is ephemeral; this is not durable analytics or enquiry storage. Public contact form remains disabled. Do not commit secrets.
+Set ADMIN_PASSWORD_HASH in Render as described above. The legacy plaintext setting is ignored. Visit /admin over HTTPS and authenticate with username admin. Without the secret, access is disabled. The dashboard shows aggregate UTC page counts for the last 30 days, recent enquiries and on-demand health checks. Counts include bots and refreshes, honor DNT/GPC, and store no IP addresses or cookies in the analytics table. Free Render storage is ephemeral; this is not durable analytics or enquiry storage. Public contact form remains disabled. Do not commit secrets.
 
 
 ## V3.0 release candidate
-Health endpoint reports version 3.0.0. Contact API is disabled unless ENABLE_CONTACT_STORAGE=1 is explicitly configured after durable storage is provisioned. Admin access requires a strong ADMIN_PASSWORD. CI validates local HTML links, assets and API regressions. CI also runs browser interaction smoke checks; full accessibility audits and measured real-device performance remain separate verification tasks. Free hosting can cold-start and does not guarantee persistent storage.
+Health endpoint reports version 3.0.0. Contact API is disabled unless ENABLE_CONTACT_STORAGE=1 is explicitly configured after durable storage is provisioned. Admin access requires a strong ADMIN_PASSWORD_HASH. CI validates local HTML links, assets and API regressions. CI also runs browser interaction smoke checks; full accessibility audits and measured real-device performance remain separate verification tasks. Free hosting can cold-start and does not guarantee persistent storage.
 
 
 ## Editorial portfolio redesign

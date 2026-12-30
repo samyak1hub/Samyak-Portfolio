@@ -16,7 +16,10 @@ let previousFocus;
 function renderProject(i){
  currentProject=(i+projects.length)%projects.length;const [category,title,desc,detail,tech]=projects[currentProject];
  dialog.style.setProperty('--dialog-pos',[0,50,100][currentProject]+'%');
- dialog.querySelector('article').innerHTML='<p class="eyebrow">'+category+'</p><h3>'+title+'</h3><p>'+desc+'</p><p>'+detail+'</p><div class="case-preview" id="case-preview"></div><p class="eyebrow">'+tech+'</p>';
+ const article=dialog.querySelector('article');
+ const field=(tag,value,style='')=>{const el=document.createElement(tag);el.className=style;el.textContent=value;return el;};
+ const preview=field('div','','case-preview');preview.id='case-preview';
+ article.replaceChildren(field('p',category,'eyebrow'),field('h3',title),field('p',desc),field('p',detail),preview,field('p',tech,'eyebrow'));
  q('#case-count').textContent=(currentProject+1)+' / '+projects.length;
  renderCasePreview(currentProject);
  if(!paused)gsap.fromTo(dialog.querySelector('article'),{opacity:.25,y:16},{opacity:1,y:0,duration:.34,clearProps:'transform,opacity'});
@@ -48,4 +51,3 @@ new ResizeObserver(fit).observe(hero);fit();new IntersectionObserver(([e])=>{vis
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden)return;ctx.clearRect(0,0,W,H);spark.forEach(s=>{s.y-=.0004*s.r;if(s.y<0)s.y=1;ctx.fillStyle='rgba(255,160,82,'+(.35+.3*Math.sin(t*.002+s.phase))+')';ctx.beginPath();ctx.ellipse(s.x*W+Math.sin(t*.0008+s.phase)*16,s.y*H,s.r*.5,s.r*1.5,.5,0,Math.PI*2);ctx.fill()})}requestAnimationFrame(frame);
 const runway=q('.hero-runway');const fitRunway=()=>runway.style.setProperty('--hero-height',hero.offsetHeight+'px');new ResizeObserver(fitRunway).observe(hero);fitRunway();
 const scrollStory=()=>{const travel=Math.max(1,runway.offsetHeight-hero.offsetHeight),p=Math.min(1,Math.max(0,scrollY/travel));document.documentElement.style.setProperty('--hero-scroll',p);window.dragonScroll=p;};addEventListener('scroll',scrollStory,{passive:true});scrollStory();
-
